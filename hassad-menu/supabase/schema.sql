@@ -80,6 +80,15 @@ create policy "admins edit" on public.items for all using (public.is_admin()) wi
 drop policy if exists "admins see admins" on public.admins;
 create policy "admins see admins" on public.admins for select using (public.is_admin());
 
+-- Explicit API access. New Supabase projects may not expose new tables to the
+-- Data API automatically, so grant it here. Row Level Security above still
+-- decides what each role can actually read or change.
+grant usage on schema public to anon, authenticated;
+grant select on public.categories, public.items to anon, authenticated;
+grant insert, update, delete on public.categories, public.items to authenticated;
+grant select on public.admins to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- ---------------------------------------------------------------------------
 -- Photo storage: public read, admin write.
 -- ---------------------------------------------------------------------------
