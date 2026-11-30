@@ -9,7 +9,21 @@ import { CategoryRail } from './CategoryRail'
 import { DrinkTile, type OpenRequest } from './DrinkTile'
 import { DrinkView, type FlyTarget } from './DrinkView'
 
-const IDLE_MS = 60_000
+// 60s by default; `?idle=5` in the URL shortens it for testing.
+const IDLE_MS = (Number(new URLSearchParams(location.search).get('idle')) || 60) * 1000
+
+/** Feature (double-width) tiles only make sense when three columns fit. */
+function useWide() {
+  const q = '(min-aspect-ratio: 1/1)'
+  const [wide, setWide] = useState(() => matchMedia(q).matches)
+  useEffect(() => {
+    const m = matchMedia(q)
+    const on = () => setWide(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return wide
+}
 
 export function MenuScreen() {
   const menu = useMenu()
@@ -20,6 +34,7 @@ export function MenuScreen() {
   const [currentId, setCurrentId] = useState<string | null>(null)
   const [closeSignal, setCloseSignal] = useState(0)
   const lockUntil = useRef(0)
+  const wide = useWide()
 
   const categoryOf = useCallback(
     (categoryId: string): Category | undefined => menu.categories.find((c) => c.id === categoryId),
@@ -126,7 +141,7 @@ export function MenuScreen() {
                   key={item.id}
                   item={item}
                   illustration={category.illustration}
-                  feature={i === 0 && items.length > 1}
+                  feature={wide && i === 0 && items.length > 1}
                   soldOut={isSoldOut(item.soldOutOn, menu.today)}
                   photoHidden={item.id === currentId}
                   onOpen={onOpen}
