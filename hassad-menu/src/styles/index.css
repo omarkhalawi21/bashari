@@ -1,0 +1,134 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/alexandria/wght.css';
+@import '@fontsource-variable/archivo/wdth.css';
+
+@theme {
+  /* Brand fonts are used first when their files exist in /public/fonts. */
+  --font-ar: 'Hacen Tunisia', 'Alexandria Variable', system-ui, sans-serif;
+  --font-en: 'Apotek Black', 'Archivo Variable', system-ui, sans-serif;
+  --font-en-text: 'Archivo Variable', system-ui, sans-serif;
+
+  --color-maroon: #9d2a33;
+  --color-paper: #fafbed;
+  --color-ink: #1c1517;
+  --color-navy: #1f2a4d;
+  --color-red: #d23b2f;
+  --color-copper: #b8693a;
+  --color-line: #e6e3cf;
+
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- Kiosk behaviour: no zoom, no selection, no rubber-band, no callouts ---- */
+  body {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: pan-x pan-y;
+    font-family: var(--font-ar);
+  }
+
+  body.kiosk,
+  body.kiosk * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+
+  button {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-maroon);
+    outline-offset: 3px;
+  }
+}
+
+/* English display: Apotek Black if supplied, otherwise Archivo at full width & weight. */
+.en-display {
+  font-family: var(--font-en);
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.en-text {
+  font-family: var(--font-en-text);
+  font-stretch: 100%;
+}
+
+.ar {
+  font-family: var(--font-ar);
+}
+
+/* Faint printed grain on the paper background. Static, so free at runtime. */
+.paper-grain {
+  background-color: var(--color-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.scroll-area {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.scroll-area::-webkit-scrollbar {
+  display: none;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A slow idle bob on photos so the menu looks alive in the queue.
+   Composited transform only; off for Reduce Motion. */
+@keyframes photo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.6%);
+  }
+}
+.photo-float {
+  animation: photo-float 5.5s ease-in-out infinite;
+}
+[data-tile-id]:nth-child(3n + 2) .photo-float {
+  animation-delay: -1.8s;
+}
+[data-tile-id]:nth-child(3n) .photo-float {
+  animation-delay: -3.6s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-float {
+    animation: none;
+  }
+}
