@@ -1,8 +1,9 @@
 import type { Bilingual, Category, MenuItem } from './types'
 
 /**
- * Hassad's full menu as listed in the current ordering app (read from a screen
- * recording on 2026-11-30): names and prices are from the app; descriptions of
+ * Hassad's full menu exactly as listed in the current ordering app (read from a
+ * screen recording on 2026-11-30): names, order and prices are from the app
+ * (two typos fixed: Guatemala, Fazenda); descriptions of
  * the espresso drinks are drafts; single-origin coffees have no description
  * yet. Correct anything in /admin.
  *
@@ -20,14 +21,15 @@ const C = {
   equipment: '0b1d2c3e-0000-4000-8000-000000000009',
 }
 
+// Same names and order as the Hassad ordering app.
 export const seedCategories: Category[] = [
-  { id: C.hot, name: { ar: 'حار', en: 'Hot' }, accent: 'red', illustration: 'cup', sort: 0, hidden: false },
-  { id: C.iced, name: { ar: 'بارد', en: 'Iced' }, accent: 'navy', illustration: 'glass', sort: 1, hidden: false },
+  { id: C.hot, name: { ar: 'حار', en: 'HOT' }, accent: 'red', illustration: 'cup', sort: 0, hidden: false },
+  { id: C.iced, name: { ar: 'بارد', en: 'ICED' }, accent: 'navy', illustration: 'glass', sort: 1, hidden: false },
   { id: C.v60, name: { ar: 'قهوة مقطرة', en: 'V60' }, accent: 'copper', illustration: 'dripper', sort: 2, hidden: false },
-  { id: C.manual, name: { ar: 'اسبريسو يدوي', en: 'Manual Espresso' }, accent: 'maroon', illustration: 'cup', sort: 3, hidden: false },
-  { id: C.topShelf, name: { ar: 'المحاصيل الفاخرة', en: 'Top Shelf' }, accent: 'maroon', illustration: 'bag', sort: 4, hidden: false },
-  { id: C.beans, name: { ar: 'بن', en: 'Beans' }, accent: 'navy', illustration: 'bag', sort: 5, hidden: false },
-  { id: C.equipment, name: { ar: 'معدات', en: 'Equipment' }, accent: 'copper', illustration: 'dripper', sort: 6, hidden: false },
+  { id: C.beans, name: { ar: 'بن', en: 'BEANS 250g' }, accent: 'navy', illustration: 'bag', sort: 3, hidden: false },
+  { id: C.equipment, name: { ar: 'معدات', en: 'Equipment' }, accent: 'copper', illustration: 'dripper', sort: 4, hidden: false },
+  { id: C.topShelf, name: { ar: 'المحاصيل الفاخرة', en: 'Top Shelf' }, accent: 'maroon', illustration: 'bag', sort: 5, hidden: false },
+  { id: C.manual, name: { ar: 'اسبريسو يدوي', en: 'MANUAL ESPRESSO' }, accent: 'maroon', illustration: 'cup', sort: 6, hidden: false },
 ]
 
 /** Category ids of the earlier 12-item starter menu, removed by load-full-menu.sql. */
@@ -39,59 +41,57 @@ const itemId = (i: number) => `1c2e3a4b-0000-4000-8000-${String(i + 1).padStart(
 const CYCLE = ['#F2B233', '#2D5BD7', '#94D6BA', '#F08A4B', '#1F2A4D', '#B5CF6B', '#8CC4EC', '#C27236', '#187C78', '#E8D44D', '#2A2522', '#E9DCC0', '#7A8F5B']
 
 const NONE: Bilingual = { ar: '', en: '' }
-const g125: Bilingual = { ar: '١٢٥ غ', en: '125 g' }
-const g250: Bilingual = { ar: '٢٥٠ غ', en: '250 g' }
 
 type Row = [category: string, ar: string, en: string, sar: number, extra?: { description?: Bilingual; size?: Bilingual; color?: string }]
 
 const rows: Row[] = [
-  // Hot
+  // HOT
   [C.hot, 'لاتيه حار', 'Hot Latte', 15, { description: { ar: 'دبل إسبريسو مع حليب مبخّر ناعم وطبقة رغوة خفيفة.', en: 'Double espresso with silky steamed milk and a thin layer of foam.' } }],
   [C.hot, 'فلات وايت', 'Flat White', 14, { description: { ar: 'إسبريسو مركّز مع حليب مبخّر قليل وقوام مخملي.', en: 'Concentrated espresso with a little velvety steamed milk.' } }],
   [C.hot, 'كابتشينو', 'Cappuccino', 15, { description: { ar: 'إسبريسو مع حليب مبخّر ورغوة كثيفة.', en: 'Espresso with steamed milk and a thick layer of foam.' } }],
   [C.hot, 'كورتادو', 'Cortado', 11, { description: { ar: 'إسبريسو مع كمية مساوية من الحليب الدافئ.', en: 'Espresso cut with an equal measure of warm milk.' } }],
   [C.hot, 'امريكانو', 'Americano', 10, { description: { ar: 'إسبريسو مع ماء حار.', en: 'Espresso topped up with hot water.' } }],
-  // Iced
+  // ICED
   [C.iced, 'لاتيه بارد', 'Iced Latte', 15, { description: { ar: 'إسبريسو على حليب بارد وثلج.', en: 'Espresso over cold milk and ice.' } }],
   [C.iced, 'امريكانو بارد', 'Iced Americano', 10, { description: { ar: 'إسبريسو مع ماء بارد وثلج.', en: 'Espresso with cold water and ice.' } }],
   [C.iced, 'اسبريسو بارد', 'Iced Espresso', 9, { description: { ar: 'شوت إسبريسو على الثلج.', en: 'A shot of espresso over ice.' } }],
-  [C.iced, 'ماتشا لاتيه', 'Matcha Latte', 21, { description: { ar: 'ماتشا مخفوقة على حليب بارد وثلج.', en: 'Whisked matcha over cold milk and ice.' }, color: '#6E9A3C' }],
+  [C.iced, 'ماتشا لاتيه', 'Matcha Latte', 21, { description: { ar: 'ماتشا مخفوقة على حليب بارد وثلج.', en: 'Whisked matcha over cold milk and ice.' } }],
   [C.iced, 'إسبريسو فريدو', 'Espresso Freddo', 10, { description: { ar: 'إسبريسو مخفوق مع الثلج حتى تتكوّن رغوة كثيفة.', en: 'Espresso shaken over ice until thick and foamy.' } }],
   [C.iced, 'لاتيه فريدو', 'Latte Freddo', 11, { description: { ar: 'إسبريسو فريدو مع حليب بارد.', en: 'Espresso freddo with cold milk.' } }],
   // V60
-  [C.v60, 'بوكس القهوة ١٫٥ لتر', 'Coffee Box 1.5L', 49, { description: { ar: 'قهوة مقطرة للمشاركة، تكفي المجموعة.', en: 'Filter coffee to share, enough for a group.' } }],
-  [C.v60, 'البرازيل', 'Brazil', 14],
+  [C.v60, 'بوكس القهوة', 'Coffee Box 1.5L', 49, { description: { ar: 'قهوة مقطرة للمشاركة.', en: 'Filter coffee to share.' } }],
+  [C.v60, 'البرازيل', 'BRAZIL', 14],
   [C.v60, 'بنما', 'Panama', 20],
-  [C.v60, 'عنب', 'Grape', 22],
-  [C.v60, 'اثيوبيا قيدب', 'Ethiopia Gadeb', 18],
-  [C.v60, 'كولومبيا اليغرو', 'Colombia Alegro', 14],
+  [C.v60, 'عنب', 'GRAPE', 22],
+  [C.v60, 'اثيوبيا قيدب', 'ETHIOPIA GADEB', 18],
+  [C.v60, 'كولومبيا اليغرو', 'COLOMBIA ALEGRO', 14],
   [C.v60, 'اثيوبيا شاكيسو', 'Ethiopia Shakiso', 14],
-  [C.v60, 'حراز عُديني', 'Yemen Haraz Udaini', 20],
-  // Manual espresso
-  [C.manual, 'عنب', 'Grape ESP', 20],
-  [C.manual, 'البرازيل فازيندا', 'Brazil Fazenda ESP', 12],
-  [C.manual, 'اوروميو', 'Ethiopia Oromio ESP', 12],
-  [C.manual, 'بنما', 'Panama ESP', 18],
-  [C.manual, 'اثيوبيا قيدب', 'Ethiopia Gadeb ESP', 16],
-  [C.manual, 'كولومبيا اليغرو', 'Colombia Alegro ESP', 14],
-  [C.manual, 'اثيوبيا شاكيسو', 'Ethiopia Shakiso ESP', 14],
-  [C.manual, 'حراز عُديني', 'Yemen Haraz Udaini ESP', 18],
-  [C.manual, 'غواتيمالا', 'Guatemala ESP', 12],
-  // Top shelf (125 g bags)
-  [C.topShelf, 'بنما', 'Panama', 46, { size: g125 }],
-  [C.topShelf, 'عنب', 'Grape', 62, { size: g125 }],
-  [C.topShelf, 'اثيوبيا قيدب', 'Ethiopia Gadeb', 39, { size: g125 }],
-  [C.topShelf, 'حراز عُديني', 'Yemen Haraz Udaini', 89, { size: g125 }],
-  // Beans (250 g bags and drip bags)
-  [C.beans, 'البرازيل', 'Brazil', 39, { size: g250 }],
-  [C.beans, 'اوروميو', 'Ethiopia Oromio', 49, { size: g250 }],
-  [C.beans, 'كولومبيا اليغرو', 'Colombia Alegro', 59, { size: g250 }],
-  [C.beans, 'غواتيمالا', 'Guatemala', 49, { size: g250 }],
+  [C.v60, 'حراز عُديني', 'YEMEN HARAZ UDAINI', 20],
+  // BEANS 250g
+  [C.beans, 'البرازيل', 'Brazil 250g', 39],
+  [C.beans, 'اوروميو', 'ETHIOPIA OROMIO 250G', 49],
   [C.beans, 'أظرف قهوة برازيلي', 'Brazil Drip Bags', 36],
   [C.beans, 'أظرف قهوة كولومبي', 'Colombia Drip Bags', 38],
   [C.beans, 'أظرف قهوة إثيوبي', 'Ethiopia Drip Bags', 38],
+  [C.beans, 'كولومبيا اليغرو', 'COLOMBIA ALEGRO 250G', 59],
+  [C.beans, 'غواتيمالا', 'GUATEMALA 250g', 49],
   // Equipment
-  [C.equipment, 'فلاتر كافيك ٠٢ ورقية بيضاء ١٠٠ حبة', 'CAFEC V60 02 Paper Filters ×100', 23],
+  [C.equipment, 'كافيك فلاتر 02 ورقية بيضاء 100 حبة', 'CAFEC V60 02 Paper Filters 100', 23],
+  // Top Shelf
+  [C.topShelf, 'بنما', 'Panama 125g', 46],
+  [C.topShelf, 'عنب', '125g Grape', 62],
+  [C.topShelf, 'اثيوبيا قيدب', '125g ETHIOPIA GADEB', 39],
+  [C.topShelf, 'حراز عُديني', 'YEMEN HARAZ UDAINI 125g', 89],
+  // MANUAL ESPRESSO
+  [C.manual, 'عنب', 'GRAPE ESP', 20],
+  [C.manual, 'البرازيل', 'BRAZIL FAZENDA ESP', 12],
+  [C.manual, 'اوروميو', 'ETHIOPIA OROMIO ESP', 12],
+  [C.manual, 'بنما', 'PANAMA ESP', 18],
+  [C.manual, 'اثيوبيا قيدب', 'ETHIOPIA GADEB ESP', 16],
+  [C.manual, 'كولومبيا اليغرو', 'COLOMBIA ALEGRO ESP', 14],
+  [C.manual, 'اثيوبيا شاكيسو', 'ETHIOPIA SHAKISO ESP', 14],
+  [C.manual, 'حراز عُديني', 'YEMEN HARAZ UDAINI ESP', 18],
+  [C.manual, 'غواتيمالا', 'GUATEMALA ESP', 12],
 ]
 
 export function buildSeedItems(_today: string): MenuItem[] {

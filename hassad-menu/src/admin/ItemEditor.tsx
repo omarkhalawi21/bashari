@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { menuAdmin } from '../data'
 import type { Bilingual, Category, CoffeeDetails, MenuItem, Photo } from '../data/types'
-import { DRINK_SWATCHES } from '../lib/color'
 import { formatAmount, isSoldOut, riyadhToday } from '../lib/format'
-import { DrinkTile } from '../menu/DrinkTile'
+import { ItemCard } from '../menu/ItemCard'
 import { processImage } from './processImage'
 import { Bi, Button, Label, TextArea, TextInput, Toggle } from './ui'
 
@@ -49,7 +48,6 @@ export function ItemEditor({
   const set = <K extends keyof MenuItem>(k: K, v: MenuItem[K]) => setItem((i) => ({ ...i, [k]: v }))
   const setBi = (k: 'name' | 'description', lang: keyof Bilingual, v: string) => setItem((i) => ({ ...i, [k]: { ...i[k], [lang]: v } }))
   const setPhoto = (patch: Partial<Photo>) => setItem((i) => (i.photo ? { ...i, photo: { ...i.photo, ...patch } } : i))
-  const category = categories.find((c) => c.id === item.categoryId)
 
   const halalas = Math.round(parseFloat(price.replace(',', '.').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))) * 100)
 
@@ -98,7 +96,7 @@ export function ItemEditor({
       const url = await menuAdmin.uploadPhoto(item.id, processed.blob)
       setItem((i) => ({
         ...i,
-        photo: { url, kind: processed.kind, zoom: processed.kind === 'photo' ? 1.15 : 1, x: 50, y: 50 },
+        photo: { url, kind: processed.kind, zoom: 1, x: 50, y: 50 },
       }))
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -111,7 +109,7 @@ export function ItemEditor({
   const previewItem: MenuItem = { ...item, price: Number.isFinite(halalas) && halalas > 0 ? halalas : 0, name: { ar: item.name.ar || 'اسم الصنف', en: item.name.en || 'Item name' } }
 
   return (
-    <div className="grid grid-cols-[1fr_360px] gap-8 px-8 pb-32 pt-6">
+    <div className="grid grid-cols-[1fr_400px] gap-8 px-8 pb-32 pt-6">
       <div className="min-w-0 space-y-7">
         <div className="flex items-center gap-3">
           <h2 className="text-[26px] font-[900]">
@@ -173,34 +171,11 @@ export function ItemEditor({
           </div>
         </Label>
 
-        <Label ar="لون البلاطة" en="Tile colour" hint="Reds and pinks are left out so the red-backdrop photos stand out.">
-          <div className="flex flex-wrap items-center gap-2.5">
-            {DRINK_SWATCHES.map((s) => (
-              <button
-                key={s.hex}
-                type="button"
-                title={s.name}
-                aria-label={s.name}
-                onClick={() => set('color', s.hex)}
-                className="size-[52px] rounded-[14px] transition active:scale-95"
-                style={{
-                  background: s.hex,
-                  boxShadow: item.color.toUpperCase() === s.hex ? '0 0 0 3px #FAFBED, 0 0 0 6px #1C1517' : 'inset 0 -5px 0 rgba(0,0,0,.18)',
-                }}
-              />
-            ))}
-            <label className="flex min-h-[52px] items-center gap-2 rounded-[14px] bg-white px-3 text-[14px] font-bold">
-              <input type="color" value={item.color} onChange={(e) => set('color', e.target.value.toUpperCase())} className="size-9 cursor-pointer rounded border-0 bg-transparent p-0" />
-              <span className="en-text" dir="ltr">{item.color}</span>
-            </label>
-          </div>
-        </Label>
-
         {/* Photo */}
         <section className="rounded-[22px] bg-white p-5">
           <h3 className="mb-1 text-[18px] font-[800]"><Bi ar="الصورة" en="Photo" /></h3>
           <p className="en-text mb-4 text-[13px] text-ink/60">
-            Transparent PNG (background removed) → stands on the tile and rises out of its top. Any other photo → shown in a framed square.
+            Shown as a square, like in the app. Use Zoom and the position sliders to frame the product.
             Resized to 1200px and saved as WebP automatically.
           </p>
           <div className="flex flex-wrap items-center gap-3">
@@ -220,18 +195,6 @@ export function ItemEditor({
             </Button>
             {item.photo && (
               <>
-                <div className="flex rounded-full bg-ink/5 p-1">
-                  {(['photo', 'cutout'] as const).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => setPhoto({ kind: k })}
-                      className={`min-h-[48px] rounded-full px-4 text-[14px] font-bold ${item.photo!.kind === k ? 'bg-white shadow' : 'text-ink/60'}`}
-                    >
-                      {k === 'photo' ? <Bi ar="مربع" en="Framed" /> : <Bi ar="مفرغة" en="Cut-out" />}
-                    </button>
-                  ))}
-                </div>
                 <Button tone="danger" onClick={() => set('photo', null)}>
                   <Bi ar="إزالة" en="Remove" />
                 </Button>
@@ -239,7 +202,7 @@ export function ItemEditor({
             )}
           </div>
 
-          {item.photo?.kind === 'photo' && (
+          {item.photo && (
             <div className="mt-5 grid grid-cols-3 gap-5">
               <Slider label={{ ar: 'تكبير', en: 'Zoom' }} min={1} max={2.2} step={0.01} value={item.photo.zoom} onChange={(v) => setPhoto({ zoom: v })} />
               <Slider label={{ ar: 'أفقي', en: 'Left ↔ right' }} min={0} max={100} step={1} value={item.photo.x} onChange={(v) => setPhoto({ x: v })} />
@@ -281,14 +244,8 @@ export function ItemEditor({
           <p className="text-center text-[14px] font-bold text-ink/50">
             <Bi ar="معاينة" en="Preview" />
           </p>
-          <div className="mx-auto w-[250px] pt-10" dir="rtl">
-            <DrinkTile
-              item={previewItem}
-              illustration={category?.illustration ?? 'cup'}
-              soldOut={soldOut}
-              photoHidden={false}
-              onOpen={() => {}}
-            />
+          <div className="mx-auto w-[380px]" dir="ltr">
+            <ItemCard item={previewItem} soldOut={soldOut} onOpen={() => {}} />
           </div>
 
           {error && <p className="en-text rounded-xl bg-red/10 p-3 text-[14px] text-red" dir="ltr">{error}</p>}

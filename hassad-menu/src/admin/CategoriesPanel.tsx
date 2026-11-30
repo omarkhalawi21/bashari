@@ -1,18 +1,7 @@
 import { useState } from 'react'
 import { menuAdmin } from '../data'
-import type { Accent, Category, Illustration, MenuData } from '../data/types'
-import { ACCENTS } from '../lib/color'
-import { Illustration as Drawing } from '../menu/Illustration'
+import type { Category, MenuData } from '../data/types'
 import { Bi, Button, Label, TextInput, Toggle } from './ui'
-
-const ACCENT_NAMES: Record<Accent, string> = { navy: 'Navy', red: 'Red', maroon: 'Maroon', copper: 'Copper' }
-const ILLUSTRATIONS: { k: Illustration; en: string }[] = [
-  { k: 'cup', en: 'Cup' },
-  { k: 'glass', en: 'Glass' },
-  { k: 'dripper', en: 'Dripper' },
-  { k: 'plate', en: 'Plate' },
-  { k: 'bag', en: 'Bag' },
-]
 
 export function CategoriesPanel({ menu, reload }: { menu: MenuData; reload: () => Promise<void> }) {
   const sorted = [...menu.categories].sort((a, b) => a.sort - b.sort)
@@ -95,7 +84,7 @@ function CategoryRow({
   }
 
   return (
-    <div className="rounded-[22px] bg-white p-5" style={{ borderInlineStart: `8px solid ${ACCENTS[c.accent]}` }}>
+    <div className="rounded-[22px] bg-white p-5" style={{ borderInlineStart: '8px solid #BA2A29' }}>
       <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-4">
         <Label ar="الاسم بالعربي" en="Arabic name">
           <TextInput lang="ar" value={c.name.ar} onChange={(e) => setC({ ...c, name: { ...c.name, ar: e.target.value } })} />
@@ -112,31 +101,6 @@ function CategoryRow({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-6">
-        <div className="flex gap-2">
-          {(Object.keys(ACCENTS) as Accent[]).map((a) => (
-            <button
-              key={a}
-              type="button"
-              title={ACCENT_NAMES[a]}
-              onClick={() => setC({ ...c, accent: a })}
-              className="size-[52px] rounded-[14px]"
-              style={{ background: ACCENTS[a], boxShadow: c.accent === a ? '0 0 0 3px #fff, 0 0 0 6px #1C1517' : undefined }}
-            />
-          ))}
-        </div>
-        <div className="flex gap-1.5" title="Drawing shown until an item has a photo">
-          {ILLUSTRATIONS.map(({ k, en }) => (
-            <button
-              key={k}
-              type="button"
-              title={en}
-              onClick={() => setC({ ...c, illustration: k })}
-              className={`size-[56px] rounded-[14px] p-1 ${c.illustration === k ? 'bg-ink/10 ring-2 ring-ink' : ''}`}
-            >
-              <Drawing kind={k} color={ACCENTS[c.accent]} className="size-full" />
-            </button>
-          ))}
-        </div>
         <Toggle on={c.hidden} onChange={(v) => setC({ ...c, hidden: v })} label={<Bi ar="مخفي" en="Hidden" />} />
         <span className="flex-1" />
         <span className="text-[13px] text-ink/50">

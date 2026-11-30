@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { menuAdmin } from '../data'
 import type { Category, MenuData, MenuItem } from '../data/types'
-import { DRINK_SWATCHES, tilePalette } from '../lib/color'
+import { ItemPhoto } from '../menu/parts'
 import { formatAmount, isSoldOut, riyadhToday } from '../lib/format'
 import { Bi, Button } from './ui'
 import { ItemEditor } from './ItemEditor'
@@ -46,8 +46,6 @@ export function DrinksPanel({ menu, reload }: { menu: MenuData; reload: () => Pr
     run(`sold-${item.id}`, () => menuAdmin.saveItem({ ...item, soldOutOn: isSoldOut(item.soldOutOn, today) ? null : today }))
 
   const addTo = (cat: Category) => {
-    const used = new Set(menu.items.map((i) => i.color))
-    const color = DRINK_SWATCHES.find((s) => !used.has(s.hex))?.hex ?? DRINK_SWATCHES[0].hex
     setDraftNew({
       id: crypto.randomUUID(),
       categoryId: cat.id,
@@ -55,7 +53,7 @@ export function DrinksPanel({ menu, reload }: { menu: MenuData; reload: () => Pr
       description: { ar: '', en: '' },
       price: 0,
       size: null,
-      color,
+      color: '#F2B233',
       photo: null,
       soldOutOn: null,
       details: null,
@@ -151,16 +149,5 @@ export function DrinksPanel({ menu, reload }: { menu: MenuData; reload: () => Pr
 }
 
 function Thumb({ item }: { item: MenuItem }) {
-  const p = tilePalette(item.color)
-  return (
-    <span className="relative size-[52px] shrink-0 overflow-hidden rounded-[14px]" style={{ background: item.color, boxShadow: `inset 0 -5px 0 ${p.edge}` }}>
-      {item.photo && (
-        <img
-          src={item.photo.url}
-          alt=""
-          className={`absolute inset-1.5 size-[calc(100%-12px)] ${item.photo.kind === 'photo' ? 'rounded-full object-cover' : 'object-contain'}`}
-        />
-      )}
-    </span>
-  )
+  return <ItemPhoto item={item} className="size-[56px] shrink-0 rounded-[12px]" />
 }

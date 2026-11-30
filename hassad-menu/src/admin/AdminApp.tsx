@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { isLocalOnly, menuAdmin, menuSource } from '../data'
 import type { MenuData } from '../data/types'
-import { Wordmark } from '../menu/Wordmark'
 import { Bi, Button, Label, TextInput } from './ui'
 import { DrinksPanel } from './DrinksPanel'
 import { CategoriesPanel } from './CategoriesPanel'
@@ -48,7 +47,7 @@ function Login({ onDone }: { onDone: () => void }) {
     <div className="paper-grain flex h-full items-center justify-center overflow-auto p-6">
       <form onSubmit={submit} className="w-full max-w-[420px] rounded-[28px] bg-white p-8 shadow-[0_10px_0_#e6e3cf]">
         <div className="mb-6 flex justify-center">
-          <Wordmark />
+          <span className="ar text-[52px] font-bold leading-none text-maroon">حصاد</span>
         </div>
         <h1 className="mb-6 text-center text-[22px] font-[800]">
           <span className="ar">إدارة المنيو</span> <span className="en-text text-[15px] text-ink/60">Menu admin</span>

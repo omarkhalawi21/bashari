@@ -1,19 +1,20 @@
 import type { MenuItem } from '../data/types'
 
 /**
- * The action slot in the drink view.
+ * Action slot in the product sheet.
  *
- * Today the menu is browse-only, so this just points people to the barista.
- * When ordering arrives, replace the body with "add to order" controls (size,
- * milk, quantity) and wrap the app in a CartProvider — nothing else in the
- * drink view needs to change. `item.foodicsId` is already on every item for
- * pushing orders to Foodics.
+ * Browse-only for now, so it points customers to the barista. When ordering is
+ * added, replace this with "Add to order" controls (size, milk, quantity) and
+ * wrap the app in a cart provider; `item.foodicsId` is already on every item.
  */
-export function ItemActions({ item: _item, ink }: { item: MenuItem; ink: string }) {
+export function ItemActions({ item: _item }: { item: MenuItem }) {
   return (
-    <p className="flex flex-col items-center text-center leading-tight" style={{ color: ink }}>
-      <span className="ar text-[20px] font-[800]">اطلب من الباريستا</span>
-      <span className="en-text text-[13px] font-semibold uppercase tracking-[0.08em] opacity-75">Order with the barista</span>
-    </p>
+    <div className="flex min-h-[60px] items-center justify-center gap-3 rounded-full bg-brand px-6 text-white">
+      <span className="text-[17px] font-semibold">Order with the barista</span>
+      <span className="opacity-60">·</span>
+      <bdi lang="ar" className="text-[17px] font-semibold">
+        اطلب من الباريستا
+      </bdi>
+    </div>
   )
 }

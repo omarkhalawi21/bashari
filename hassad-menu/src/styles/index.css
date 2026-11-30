@@ -1,22 +1,23 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/alexandria/wght.css';
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+@import '@fontsource-variable/noto-sans-arabic/wght.css';
 
 @theme {
-  /* Brand fonts are used first when their files exist in /public/fonts. */
-  --font-ar: 'Hacen Tunisia', 'Alexandria Variable', system-ui, sans-serif;
-  --font-en: 'Apotek Black', 'Archivo Variable', system-ui, sans-serif;
-  --font-en-text: 'Archivo Variable', system-ui, sans-serif;
+  /* Same look as the Hassad ordering app: Poppins for Latin, a clean Arabic sans.
+     Brand fonts in /public/fonts (Apotek, Hacen Tunisia) take over if present. */
+  --font-sans: 'Poppins', 'Hacen Tunisia', 'Noto Sans Arabic Variable', system-ui, sans-serif;
 
-  --color-maroon: #9d2a33;
-  --color-paper: #fafbed;
-  --color-ink: #1c1517;
-  --color-navy: #1f2a4d;
-  --color-red: #d23b2f;
-  --color-copper: #b8693a;
-  --color-line: #e6e3cf;
-
-  --ease-snap: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --color-brand: #ba2a29;
+  --color-brand-dark: #9a2120;
+  --color-card: #f0f1f3;
+  --color-page: #ffffff;
+  --color-backdrop: #eeeef6;
+  --color-ink: #18191b;
+  --color-muted: #8a8d93;
+  --color-line: #e4e5e9;
 }
 
 @layer base {
@@ -27,10 +28,9 @@
   }
 
   html {
-    background: var(--color-paper);
+    background: var(--color-page);
     color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
-    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -41,7 +41,7 @@
     overflow: hidden;
     overscroll-behavior: none;
     touch-action: pan-x pan-y;
-    font-family: var(--font-ar);
+    font-family: var(--font-sans);
   }
 
   body.kiosk,
@@ -63,33 +63,9 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-maroon);
-    outline-offset: 3px;
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
   }
-}
-
-/* English display: Apotek Black if supplied, otherwise Archivo at full width & weight. */
-.en-display {
-  font-family: var(--font-en);
-  font-weight: 900;
-  font-stretch: 125%;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-}
-
-.en-text {
-  font-family: var(--font-en-text);
-  font-stretch: 100%;
-}
-
-.ar {
-  font-family: var(--font-ar);
-}
-
-/* Faint printed grain on the paper background. Static, so free at runtime. */
-.paper-grain {
-  background-color: var(--color-paper);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .scroll-area {
@@ -103,32 +79,34 @@
   display: none;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* A slow idle bob on photos so the menu looks alive in the queue.
-   Composited transform only; off for Reduce Motion. */
-@keyframes photo-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-1.6%);
-  }
+/* ---- Admin screens (share the brand colours) ---- */
+@theme {
+  --color-maroon: #ba2a29;
+  --color-paper: #ffffff;
+  --color-copper: #c27a2c;
+  --color-red: #d23b2f;
 }
-.photo-float {
-  animation: photo-float 5.5s ease-in-out infinite;
+.paper-grain {
+  background: #f6f6f9;
 }
-[data-tile-id]:nth-child(3n + 2) .photo-float {
-  animation-delay: -1.8s;
+.ar,
+.en-text {
+  font-family: var(--font-sans);
 }
-[data-tile-id]:nth-child(3n) .photo-float {
-  animation-delay: -3.6s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .photo-float {
-    animation: none;
-  }
+.en-display {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
