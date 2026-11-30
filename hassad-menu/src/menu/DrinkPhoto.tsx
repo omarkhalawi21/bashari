@@ -5,10 +5,11 @@ import { Illustration } from './Illustration'
 
 /**
  * Renders a drink's picture at 100% of its (square) parent box:
- *  - cut-out PNG  → the object itself, standing free
- *  - normal photo → a "coaster": thick paper ring + thin outline in the drink's
- *                    deep colour, photo zoomed/framed per item
- *  - no photo     → drawn illustration tinted with the drink colour
+ *  - cut-out PNG  → the object itself, standing on the tile (bottom-aligned)
+ *  - normal photo → a framed rounded square: paper border + thin outline in the
+ *                    drink's deep colour, photo zoomed/framed per item
+ *  - no photo     → a quiet tone-on-tone silhouette, so empty items don't
+ *                    compete with the real photography
  * All proportions are relative, so the tile and hero versions match exactly
  * when the photo flies between them.
  */
@@ -25,7 +26,14 @@ export function DrinkPhoto({
   const photo = item.photo
 
   if (!photo) {
-    return <Illustration kind={illustration} color={item.color} className="block size-full" />
+    return (
+      <Illustration
+        kind={illustration}
+        color={item.color}
+        className="block size-full"
+        style={{ filter: 'brightness(0)', opacity: p.isDark ? 0.2 : 0.1, mixBlendMode: p.isDark ? 'normal' : 'multiply' }}
+      />
+    )
   }
 
   if (photo.kind === 'cutout') {
@@ -36,7 +44,7 @@ export function DrinkPhoto({
         draggable={false}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
-        className="block size-full object-contain"
+        className="block size-full object-contain object-bottom"
       />
     )
   }
@@ -44,14 +52,14 @@ export function DrinkPhoto({
   return (
     <div className="size-full" style={{ containerType: 'inline-size' }}>
     <div
-      className="size-full rounded-full"
+      className="size-full rounded-[16%]"
       style={{
         background: PAPER,
-        padding: '6.5%',
-        boxShadow: `0 0 0 1.6cqw ${p.deep}`,
+        padding: '4%',
+        boxShadow: `0 0 0 1.2cqw ${p.deep}55, 0 3cqw 6cqw ${p.deep}40`,
       }}
     >
-      <div className="size-full overflow-hidden rounded-full" style={{ background: '#3a0b10' }}>
+      <div className="size-full overflow-hidden rounded-[13%]" style={{ background: '#3a0b10' }}>
         <img
           src={photo.url}
           alt=""

@@ -12,19 +12,6 @@ import { DrinkView, type FlyTarget } from './DrinkView'
 // 60s by default; `?idle=5` in the URL shortens it for testing.
 const IDLE_MS = (Number(new URLSearchParams(location.search).get('idle')) || 60) * 1000
 
-/** Feature (double-width) tiles only make sense when three columns fit. */
-function useWide() {
-  const q = '(min-aspect-ratio: 1/1)'
-  const [wide, setWide] = useState(() => matchMedia(q).matches)
-  useEffect(() => {
-    const m = matchMedia(q)
-    const on = () => setWide(m.matches)
-    m.addEventListener('change', on)
-    return () => m.removeEventListener('change', on)
-  }, [])
-  return wide
-}
-
 export function MenuScreen() {
   const menu = useMenu()
   const reduce = useReducedMotion()
@@ -34,7 +21,6 @@ export function MenuScreen() {
   const [currentId, setCurrentId] = useState<string | null>(null)
   const [closeSignal, setCloseSignal] = useState(0)
   const lockUntil = useRef(0)
-  const wide = useWide()
 
   const categoryOf = useCallback(
     (categoryId: string): Category | undefined => menu.categories.find((c) => c.id === categoryId),
@@ -131,17 +117,16 @@ export function MenuScreen() {
       />
 
       <main ref={scroller} className="scroll-area relative h-full flex-1" aria-label="المنيو · Menu">
-        <Masthead />
-        {menu.sections.map(({ category, items }, si) => (
-          <section key={category.id} id={`section-${category.id}`} className="px-[clamp(28px,3.4vw,52px)] pb-20">
-            <SectionHeader category={category} index={si + 1} />
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] items-end gap-x-[clamp(20px,2.2vw,32px)] gap-y-14">
-              {items.map((item, i) => (
+        <div style={{ height: 'max(20px, env(safe-area-inset-top))' }} />
+        {menu.sections.map(({ category, items }) => (
+          <section key={category.id} id={`section-${category.id}`} className="px-[clamp(22px,2.6vw,40px)] pb-10">
+            <SectionHeader category={category} />
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(212px,1fr))] items-end gap-x-[clamp(16px,1.8vw,26px)] gap-y-9">
+              {items.map((item) => (
                 <DrinkTile
                   key={item.id}
                   item={item}
                   illustration={category.illustration}
-                  feature={wide && i === 0 && items.length > 1}
                   soldOut={isSoldOut(item.soldOutOn, menu.today)}
                   photoHidden={item.id === currentId}
                   onOpen={onOpen}
@@ -172,50 +157,24 @@ export function MenuScreen() {
   )
 }
 
-function Masthead() {
-  return (
-    <header
-      className="flex items-end justify-between gap-6 px-[clamp(28px,3.4vw,52px)] pb-2"
-      style={{ paddingTop: 'max(30px, env(safe-area-inset-top))' }}
-    >
-      <div>
-        <p className="ar text-[19px] font-[800] text-maroon">محمصة حصاد للقهوة المختصة</p>
-        <p className="en-display text-[11.5px] tracking-[0.12em] text-maroon/70">Hassad Specialty Coffee Roastery</p>
-      </div>
-      <p className="flex items-center gap-3 rounded-full border-2 border-ink/10 px-4 py-2 text-ink/70">
-        <TapIcon />
-        <span className="ar text-[16px] font-bold">المس أي صنف للتفاصيل</span>
-        <span className="en-text text-[13px] font-semibold">Tap any item for details</span>
-      </p>
-    </header>
-  )
-}
-
-function SectionHeader({ category, index }: { category: Category; index: number }) {
+function SectionHeader({ category }: { category: Category }) {
   const accent = ACCENTS[category.accent]
   return (
-    <div className="mb-2 mt-12 flex items-end gap-5 border-b-[3px] pb-3" style={{ borderColor: accent }}>
-      <h2 className="ar text-[58px] font-[900] leading-[1.25]" style={{ color: accent }}>
+    <div className="mb-3 mt-6 flex items-center gap-4">
+      <h2 className="ar text-[36px] font-[900] leading-[1.35]" style={{ color: accent }}>
         {category.name.ar}
       </h2>
-      <p dir="ltr" className="en-display mb-[14px] text-[22px] leading-none" style={{ color: accent, opacity: 0.8 }}>
+      <p dir="ltr" className="en-display text-[15px] leading-none" style={{ color: accent, opacity: 0.75 }}>
         {category.name.en}
       </p>
-      <span className="flex-1" />
-      <span
-        aria-hidden
-        className="en-display mb-1 text-[56px] leading-none"
-        style={{ color: 'transparent', WebkitTextStroke: `2px ${accent}` }}
-      >
-        {String(index).padStart(2, '0')}
-      </span>
+      <span aria-hidden className="h-[3px] flex-1 rounded-full" style={{ background: accent, opacity: 0.18 }} />
     </div>
   )
 }
 
 function Footer() {
   return (
-    <footer className="px-[clamp(28px,3.4vw,52px)] pb-16 pt-4 text-center text-ink/50">
+    <footer className="px-[clamp(22px,2.6vw,40px)] pb-12 pt-6 text-center text-ink/50">
       <p className="ar text-[16px] font-bold">الأسعار تشمل ضريبة القيمة المضافة</p>
       <p className="en-text text-[12px] font-semibold uppercase tracking-wider">Prices include VAT</p>
     </footer>
@@ -231,13 +190,5 @@ function NoMenu({ onRetry }: { onRetry: () => void }) {
         <span className="ar text-[22px] font-bold">إعادة المحاولة</span> · <span className="en-text">Retry</span>
       </button>
     </div>
-  )
-}
-
-function TapIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.4 15a1.6 1.6 0 0 1 2.5-2L9 15" />
-    </svg>
   )
 }

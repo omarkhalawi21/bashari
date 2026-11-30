@@ -11,7 +11,7 @@ export interface OpenRequest {
   point: { x: number; y: number }
 }
 
-const MAX_TILT = 9 // degrees
+const MAX_TILT = 7 // degrees
 const SPRING = { stiffness: 520, damping: 30, mass: 0.6 }
 
 /** Parallax offset (px) for a layer at `depth`, driven by the tile's tilt. */
@@ -22,24 +22,23 @@ function useDepth(rx: MotionValue<number>, ry: MotionValue<number>, depth: numbe
 }
 
 /**
- * A drink as a physical block: a solid face sitting on a thicker extruded edge,
- * with the photo standing out of the top edge.
+ * A drink as a physical block: a solid face in the drink's colour sitting on a
+ * thicker extruded edge. The photo leads — a cut-out stands on the tile and
+ * rises out of its top edge; a normal photo sits in a framed square.
  *
  * On touch it tilts toward the finger and sinks into its edge like a key; the
  * photo, name and price sit on different depths so they slide against each
- * other. All motion is transform-only, and only on the touched tile.
+ * other. Transform-only, and only on the touched tile.
  */
 export const DrinkTile = memo(function DrinkTile({
   item,
   illustration,
-  feature,
   soldOut,
   photoHidden,
   onOpen,
 }: {
   item: MenuItem
   illustration: Illustration
-  feature: boolean
   soldOut: boolean
   photoHidden: boolean
   onOpen: (req: OpenRequest) => void
@@ -48,6 +47,7 @@ export const DrinkTile = memo(function DrinkTile({
   const p = tilePalette(item.color)
   const ref = useRef<HTMLButtonElement>(null)
   const rect = useRef<DOMRect | null>(null)
+  const cutout = item.photo?.kind === 'cutout'
 
   const rxTarget = useMotionValue(0)
   const ryTarget = useMotionValue(0)
@@ -56,13 +56,13 @@ export const DrinkTile = memo(function DrinkTile({
   const ry = useSpring(ryTarget, SPRING)
   const press = useSpring(pressTarget, { stiffness: 700, damping: 34, mass: 0.5 })
 
-  const sink = useTransform(press, [0, 1], [0, 9])
-  const photoScale = useTransform(press, [0, 1], [1, 1.045])
-  const shadowScale = useTransform(press, [0, 1], [1, 1.18])
-  const shadowOpacity = useTransform(press, [0, 1], [1, 0.7])
-  const photoD = useDepth(rx, ry, 16)
-  const textD = useDepth(rx, ry, 7)
-  const priceD = useDepth(rx, ry, 3)
+  const sink = useTransform(press, [0, 1], [0, 6])
+  const photoScale = useTransform(press, [0, 1], [1, 1.05])
+  const shadowScale = useTransform(press, [0, 1], [1, 1.2])
+  const shadowOpacity = useTransform(press, [0, 1], [1, 0.65])
+  const photoD = useDepth(rx, ry, 12)
+  const textD = useDepth(rx, ry, 5)
+  const priceD = useDepth(rx, ry, 2)
 
   const aim = (cx: number, cy: number) => {
     const r = rect.current
@@ -70,7 +70,7 @@ export const DrinkTile = memo(function DrinkTile({
     const px = Math.min(1, Math.max(0, (cx - r.left) / r.width))
     const py = Math.min(1, Math.max(0, (cy - r.top) / r.height))
     // Pressed point recedes: finger on the right pushes the right edge away.
-    ryTarget.set((px - 0.5) * 2 * MAX_TILT * (feature ? 0.55 : 1))
+    ryTarget.set((px - 0.5) * 2 * MAX_TILT)
     rxTarget.set((0.5 - py) * 2 * MAX_TILT)
   }
 
@@ -82,11 +82,7 @@ export const DrinkTile = memo(function DrinkTile({
   }
 
   return (
-    <div
-      className={`@container relative ${feature ? 'col-span-2' : ''}`}
-      style={{ perspective: 1100 }}
-      data-tile-id={item.id}
-    >
+    <div className="@container relative" style={{ perspective: 900 }} data-tile-id={item.id}>
       <motion.button
         ref={ref}
         type="button"
@@ -95,7 +91,8 @@ export const DrinkTile = memo(function DrinkTile({
         style={{
           rotateX: reduce ? 0 : rx,
           rotateY: reduce ? 0 : ry,
-          marginTop: feature ? '17cqw' : '30cqw',
+          // Room for a cut-out to rise above the tile.
+          marginTop: cutout ? '22cqw' : '0',
           touchAction: 'pan-y',
         }}
         onPointerDown={(e) => {
@@ -117,23 +114,22 @@ export const DrinkTile = memo(function DrinkTile({
           })
         }}
       >
-        {/* Ground shadow on the paper, under the whole block. */}
+        {/* Ground shadow on the paper. */}
         <div
           aria-hidden
-          className="absolute -bottom-6 left-[6%] right-[6%] h-10 rounded-[50%]"
-          style={{ background: `radial-gradient(closest-side, ${p.deep}55, transparent)` }}
+          className="absolute -bottom-4 left-[8%] right-[8%] h-6 rounded-[50%]"
+          style={{ background: `radial-gradient(closest-side, ${p.deep}50, transparent)` }}
         />
-
         {/* Extruded bottom edge. */}
         <div
           aria-hidden
-          className="absolute inset-x-0 bottom-[-14px] top-[14px] rounded-[30px]"
-          style={{ background: p.edge, boxShadow: `inset 0 -3px 0 ${p.deep}66` }}
+          className="absolute inset-x-0 bottom-[-9px] top-[9px] rounded-[24px]"
+          style={{ background: p.edge, boxShadow: `inset 0 -2px 0 ${p.deep}66` }}
         />
 
         {/* Face. */}
         <motion.div
-          className="relative rounded-[30px]"
+          className="relative rounded-[24px]"
           style={{
             y: sink,
             background: p.face,
@@ -141,24 +137,52 @@ export const DrinkTile = memo(function DrinkTile({
             boxShadow: `inset 0 2px 0 rgba(255,255,255,${p.isDark ? 0.12 : 0.35})`,
           }}
         >
-          <div style={soldOut ? { filter: 'saturate(0.15)', opacity: 0.55 } : undefined}>
-          {feature ? (
-            <FeatureLayout
-              item={item}
-              illustration={illustration}
-              photoHidden={photoHidden}
-              p={p}
-              motionStyles={{ photoD, textD, priceD, photoScale, shadowScale, shadowOpacity }}
-            />
-          ) : (
-            <RegularLayout
-              item={item}
-              illustration={illustration}
-              photoHidden={photoHidden}
-              p={p}
-              motionStyles={{ photoD, textD, priceD, photoScale, shadowScale, shadowOpacity }}
-            />
-          )}
+          <div style={soldOut ? { filter: 'saturate(0.15)', opacity: 0.5 } : undefined}>
+            {/* Photo region */}
+            <div className={`relative ${cutout ? 'h-[62cqw]' : 'h-[86cqw]'}`}>
+              {cutout && (
+                <ContactShadow
+                  color={item.color}
+                  className="pointer-events-none absolute bottom-[1cqw] left-[18cqw] h-[10cqw] w-[64cqw]"
+                  style={{ scale: shadowScale, opacity: shadowOpacity }}
+                />
+              )}
+              <motion.div
+                className={`pointer-events-none absolute left-1/2 ${
+                  cutout ? 'bottom-[4cqw] -ml-[40cqw] size-[80cqw]' : 'top-[6cqw] -ml-[40cqw] size-[80cqw]'
+                }`}
+                style={{ x: photoD.x, y: photoD.y, scale: photoScale, visibility: photoHidden ? 'hidden' : 'visible' }}
+              >
+                <div className="photo-float size-full" data-photo-id={item.id}>
+                  <DrinkPhoto item={item} illustration={illustration} />
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Text */}
+            <div className="px-[7cqw] pb-[6cqw] pt-[3cqw]">
+              <motion.div style={{ x: textD.x, y: textD.y }}>
+                <h3 className="ar line-clamp-2 text-[max(19px,9.4cqw)] font-[850] leading-[1.3]">{item.name.ar}</h3>
+                <p
+                  dir="ltr"
+                  className="en-display mt-[0.6cqw] line-clamp-2 text-end text-[max(12.5px,5cqw)] leading-tight"
+                  style={{ color: p.inkSoft }}
+                >
+                  {item.name.en}
+                </p>
+              </motion.div>
+              <motion.div className="mt-[3.5cqw] flex items-center justify-between gap-2" style={{ x: priceD.x, y: priceD.y }}>
+                <PriceTag halalas={item.price} arClass="text-[max(17px,7cqw)]" enClass="text-[max(13px,5.2cqw)]" barColor={p.ink} />
+                {item.size && (
+                  <span
+                    className="ar shrink-0 rounded-full px-[3cqw] py-[0.6cqw] text-[max(12px,4.6cqw)] font-bold"
+                    style={{ boxShadow: `inset 0 0 0 2px ${p.inkSoft}` }}
+                  >
+                    {item.size.ar}
+                  </span>
+                )}
+              </motion.div>
+            </div>
           </div>
         </motion.div>
         {soldOut && <SoldOutBand />}
@@ -167,108 +191,13 @@ export const DrinkTile = memo(function DrinkTile({
   )
 })
 
-type Depth = { x: MotionValue<number>; y: MotionValue<number> }
-interface LayoutProps {
-  item: MenuItem
-  illustration: Illustration
-  photoHidden: boolean
-  p: ReturnType<typeof tilePalette>
-  motionStyles: {
-    photoD: Depth
-    textD: Depth
-    priceD: Depth
-    photoScale: MotionValue<number>
-    shadowScale: MotionValue<number>
-    shadowOpacity: MotionValue<number>
-  }
-}
-
-function RegularLayout({ item, illustration, photoHidden, p, motionStyles: m }: LayoutProps) {
-  return (
-    <div className="relative px-[7cqw] pb-[7cqw] pt-[34cqw]">
-      {/* Photo stands out of the top edge. */}
-      <ContactShadow
-        color={item.color}
-        className="pointer-events-none absolute left-[22cqw] top-[24cqw] h-[11cqw] w-[56cqw]"
-        style={{ scale: m.shadowScale, opacity: m.shadowOpacity }}
-      />
-      <motion.div
-        className="pointer-events-none absolute left-1/2 top-[-30cqw] -ml-[31cqw] size-[62cqw]"
-        style={{ x: m.photoD.x, y: m.photoD.y, scale: m.photoScale, visibility: photoHidden ? 'hidden' : 'visible' }}
-      >
-        <div className="photo-float size-full" data-photo-id={item.id}>
-          <DrinkPhoto item={item} illustration={illustration} />
-        </div>
-      </motion.div>
-
-      <motion.div style={{ x: m.textD.x, y: m.textD.y }}>
-        <h3 className="ar text-[10.2cqw] font-[850] leading-[1.3]" style={{ textWrap: 'balance' }}>
-          {item.name.ar}
-        </h3>
-        <p dir="ltr" className="en-display mt-[1cqw] text-end text-[max(15px,5cqw)] leading-tight" style={{ color: p.inkSoft }}>
-          {item.name.en}
-        </p>
-      </motion.div>
-
-      <motion.div className="mt-[5cqw] flex items-center justify-between gap-2" style={{ x: m.priceD.x, y: m.priceD.y }}>
-        <PriceTag halalas={item.price} arClass="text-[7cqw]" enClass="text-[max(15px,5.2cqw)]" barColor={p.ink} />
-        {item.size && (
-          <span className="ar rounded-full px-[3cqw] py-[0.8cqw] text-[4.4cqw] font-bold" style={{ boxShadow: `inset 0 0 0 2px ${p.inkSoft}` }}>
-            {item.size.ar}
-          </span>
-        )}
-      </motion.div>
-    </div>
-  )
-}
-
-function FeatureLayout({ item, illustration, photoHidden, p, motionStyles: m }: LayoutProps) {
-  return (
-    <div className="relative grid min-h-[38cqw] grid-cols-[1fr_44cqw] gap-[3cqw] ps-[4.5cqw] pe-[3cqw] py-[4cqw]">
-      <motion.div className="self-center" style={{ x: m.textD.x, y: m.textD.y }}>
-        <p className="mb-[0.6cqw] flex items-baseline gap-2 text-[max(15px,2.2cqw)] font-bold" style={{ color: p.inkSoft }}>
-          <span className="ar">✦ مختارنا</span>
-          <span className="en-display text-[max(11px,1.6cqw)]">Our pick</span>
-        </p>
-        <h3 className="ar text-[6cqw] font-[850] leading-[1.3]">{item.name.ar}</h3>
-        <p dir="ltr" className="en-display mt-[1cqw] text-end text-[max(17px,2.8cqw)] leading-tight" style={{ color: p.inkSoft }}>
-          {item.name.en}
-        </p>
-        <p className="ar mt-[2cqw] text-[max(18px,2.4cqw)] font-medium leading-[1.6]">{item.description.ar}</p>
-        <p dir="ltr" className="en-text mt-[0.6cqw] text-end text-[max(15px,1.9cqw)] font-medium leading-[1.45]" style={{ color: p.inkSoft }}>
-          {item.description.en}
-        </p>
-        <motion.div className="mt-[2.6cqw]" style={{ x: m.priceD.x, y: m.priceD.y }}>
-          <PriceTag halalas={item.price} arClass="text-[max(26px,3.6cqw)]" enClass="text-[max(18px,2.7cqw)]" barColor={p.ink} />
-        </motion.div>
-      </motion.div>
-
-      <div className="relative">
-        <ContactShadow
-          color={item.color}
-          className="pointer-events-none absolute left-[5cqw] top-[24cqw] h-[8cqw] w-[34cqw]"
-          style={{ scale: m.shadowScale, opacity: m.shadowOpacity }}
-        />
-        <motion.div
-          className="pointer-events-none absolute left-1/2 top-[-17cqw] -ml-[22cqw] size-[44cqw]"
-          style={{ x: m.photoD.x, y: m.photoD.y, scale: m.photoScale, visibility: photoHidden ? 'hidden' : 'visible' }}
-        >
-          <div className="photo-float size-full" data-photo-id={item.id}>
-            <DrinkPhoto item={item} illustration={illustration} eager />
-          </div>
-        </motion.div>
-      </div>
-    </div>
-  )
-}
-
 function SoldOutBand() {
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-[6%] flex justify-center">
-      <span className="-rotate-3 rounded-full bg-ink px-5 py-2 text-paper shadow-[0_6px_0_rgba(0,0,0,0.25)]">
-        <span className="ar text-[19px] font-[800]">نفد اليوم</span>
-        <span className="mx-2 opacity-50">·</span>
-        <span className="en-display text-[13px]">Sold out today</span>
+    <div className="pointer-events-none absolute inset-x-0 top-[30%] flex justify-center">
+      <span className="-rotate-3 whitespace-nowrap rounded-full bg-ink px-4 py-1.5 text-paper shadow-[0_5px_0_rgba(0,0,0,0.25)]">
+        <span className="ar text-[17px] font-[800]">نفد اليوم</span>
+        <span className="mx-1.5 opacity-50">·</span>
+        <span className="en-display text-[11px]">Sold out</span>
       </span>
     </div>
   )

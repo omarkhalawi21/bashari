@@ -200,7 +200,7 @@ export function ItemEditor({
         <section className="rounded-[22px] bg-white p-5">
           <h3 className="mb-1 text-[18px] font-[800]"><Bi ar="الصورة" en="Photo" /></h3>
           <p className="en-text mb-4 text-[13px] text-ink/60">
-            Transparent PNG → shown as a cut-out standing out of the tile. Any other photo → shown in a ringed circle.
+            Transparent PNG (background removed) → stands on the tile and rises out of its top. Any other photo → shown in a framed square.
             Resized to 1200px and saved as WebP automatically.
           </p>
           <div className="flex flex-wrap items-center gap-3">
@@ -228,7 +228,7 @@ export function ItemEditor({
                       onClick={() => setPhoto({ kind: k })}
                       className={`min-h-[48px] rounded-full px-4 text-[14px] font-bold ${item.photo!.kind === k ? 'bg-white shadow' : 'text-ink/60'}`}
                     >
-                      {k === 'photo' ? <Bi ar="دائرة" en="Circle" /> : <Bi ar="مفرغة" en="Cut-out" />}
+                      {k === 'photo' ? <Bi ar="مربع" en="Framed" /> : <Bi ar="مفرغة" en="Cut-out" />}
                     </button>
                   ))}
                 </div>
@@ -281,11 +281,10 @@ export function ItemEditor({
           <p className="text-center text-[14px] font-bold text-ink/50">
             <Bi ar="معاينة" en="Preview" />
           </p>
-          <div className="mx-auto w-[320px]" dir="rtl">
+          <div className="mx-auto w-[250px] pt-10" dir="rtl">
             <DrinkTile
               item={previewItem}
               illustration={category?.illustration ?? 'cup'}
-              feature={false}
               soldOut={soldOut}
               photoHidden={false}
               onOpen={() => {}}

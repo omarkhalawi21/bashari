@@ -5,7 +5,17 @@ import { INK, PAPER, tilePalette } from '../lib/color'
  * Simple drawn placeholders shown until a drink has a photo. Flat shapes in
  * paper + ink with the drink's own colour, so they sit naturally on the tile.
  */
-export function Illustration({ kind, color, className }: { kind: Kind; color: string; className?: string }) {
+export function Illustration({
+  kind,
+  color,
+  className,
+  style,
+}: {
+  kind: Kind
+  color: string
+  className?: string
+  style?: React.CSSProperties
+}) {
   const p = tilePalette(color)
   // Accent strokes must contrast with the tile face the drawing sits on.
   const accent = p.isDark ? PAPER : p.deep
@@ -15,7 +25,7 @@ export function Illustration({ kind, color, className }: { kind: Kind; color: st
   const common = { fill: 'none', stroke: line, strokeWidth: sw, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
 
   return (
-    <svg viewBox="0 0 200 200" className={className} aria-hidden>
+    <svg viewBox="0 0 200 200" className={className} style={style} aria-hidden>
       {kind === 'cup' && (
         <g>
           <path d="M84 34c-8 10 8 16 0 26M104 28c-9 12 9 18 0 30M124 34c-8 10 8 16 0 26" {...common} stroke={accent} strokeWidth={6} />

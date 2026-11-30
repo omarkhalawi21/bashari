@@ -8,13 +8,13 @@ export function Wordmark({ compact }: { compact?: boolean }) {
       </div>
     )
   }
-  return <WordmarkText />
+  return <WordmarkText small={compact} />
 }
 
 function WordmarkText({ small }: { small?: boolean }) {
   return (
     <div className="flex flex-col items-center leading-none text-maroon">
-      <span className={`ar font-[900] ${small ? 'text-[30px]' : 'text-[58px]'} -mb-1`}>حصاد</span>
+      <span className={`ar font-[900] ${small ? 'text-[44px]' : 'text-[58px]'} -mb-1`}>حصاد</span>
       <span className="en-display mt-2 text-[10.5px] tracking-[0.18em]">Hassad</span>
       <span className="en-text mt-1 text-[8.5px] font-semibold uppercase tracking-[0.22em] opacity-70">Coffee Roastery</span>
     </div>
