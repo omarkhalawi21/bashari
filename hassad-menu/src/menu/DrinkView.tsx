@@ -310,14 +310,20 @@ function DrinkText({ item, soldOut }: { item: MenuItem; soldOut: boolean }) {
         {item.name.en}
       </p>
 
-      <div className="mt-[2.6vh] max-w-[34em]">
-        <p className="ar font-medium leading-[1.6]" style={{ fontSize: 'min(1.95vw, 2.8vh, 27px)' }}>
-          {item.description.ar}
-        </p>
-        <p dir="ltr" className="en-text mt-2 text-end font-medium leading-[1.5]" style={{ fontSize: 'min(1.5vw, 2.2vh, 20px)', color: p.inkSoft }}>
-          {item.description.en}
-        </p>
-      </div>
+      {(item.description.ar || item.description.en) && (
+        <div className="mt-[2.6vh] max-w-[34em]">
+          {item.description.ar && (
+            <p className="ar font-medium leading-[1.6]" style={{ fontSize: 'min(1.95vw, 2.8vh, 27px)' }}>
+              {item.description.ar}
+            </p>
+          )}
+          {item.description.en && (
+            <p dir="ltr" className="en-text mt-2 text-end font-medium leading-[1.5]" style={{ fontSize: 'min(1.5vw, 2.2vh, 20px)', color: p.inkSoft }}>
+              {item.description.en}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="mt-[3vh] flex flex-wrap items-center gap-4">
         <PriceTag

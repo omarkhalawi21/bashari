@@ -21,7 +21,7 @@ export function CategoryRail({
   return (
     <nav
       aria-label="الأقسام · Categories"
-      className="relative z-10 flex h-full w-[190px] shrink-0 flex-col border-s-0 border-e-2 border-line bg-paper px-3 pb-4"
+      className="relative z-10 flex h-full w-[204px] shrink-0 flex-col border-s-0 border-e-2 border-line bg-paper px-3 pb-4"
       style={{ paddingTop: 'max(28px, env(safe-area-inset-top))' }}
     >
       <div className="mb-4 flex justify-center">
@@ -51,11 +51,11 @@ export function CategoryRail({
                   />
                 )}
                 <span
-                  className="ar relative whitespace-nowrap text-[20px] font-[800] leading-[1.3] transition-colors duration-200"
+                  className="ar relative whitespace-nowrap text-[18px] font-[800] leading-[1.3] transition-colors duration-200"
                   style={{ color: active ? '#FAFBED' : '#1C1517' }}
                 >
                   {!active && (
-                    <span aria-hidden className="me-2 inline-block size-2.5 -translate-y-[3px] rounded-[3px]" style={{ background: accent }} />
+                    <span aria-hidden className="me-1.5 inline-block size-2 -translate-y-[3px] rounded-[2px]" style={{ background: accent }} />
                   )}
                   {c.name.ar}
                 </span>

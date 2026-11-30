@@ -1,212 +1,117 @@
-import type { Category, MenuItem } from './types'
+import type { Bilingual, Category, MenuItem } from './types'
 
 /**
- * Starter menu. Names and prices of coffee items come from the current Hassad
- * ordering app; Tea & Matcha and Sweets & Bakes are placeholders, and filter
- * origin/process/notes are best guesses to be corrected in /admin.
- * `supabase/seed.sql` is generated from this file (npm run seed:sql).
+ * Hassad's full menu as listed in the current ordering app (read from a screen
+ * recording on 2026-11-30): names and prices are from the app; descriptions of
+ * the espresso drinks are drafts; single-origin coffees have no description
+ * yet. Correct anything in /admin.
+ *
+ * `supabase/seed.sql` and `supabase/load-full-menu.sql` are generated from this
+ * file (npm run seed:sql).
  */
 
 const C = {
   hot: '0b1d2c3e-0000-4000-8000-000000000001',
   iced: '0b1d2c3e-0000-4000-8000-000000000002',
-  filter: '0b1d2c3e-0000-4000-8000-000000000003',
-  tea: '0b1d2c3e-0000-4000-8000-000000000004',
-  sweets: '0b1d2c3e-0000-4000-8000-000000000005',
+  v60: '0b1d2c3e-0000-4000-8000-000000000003',
+  manual: '0b1d2c3e-0000-4000-8000-000000000007',
+  topShelf: '0b1d2c3e-0000-4000-8000-000000000008',
   beans: '0b1d2c3e-0000-4000-8000-000000000006',
+  equipment: '0b1d2c3e-0000-4000-8000-000000000009',
 }
 
 export const seedCategories: Category[] = [
   { id: C.hot, name: { ar: 'حار', en: 'Hot' }, accent: 'red', illustration: 'cup', sort: 0, hidden: false },
   { id: C.iced, name: { ar: 'بارد', en: 'Iced' }, accent: 'navy', illustration: 'glass', sort: 1, hidden: false },
-  { id: C.filter, name: { ar: 'قهوة مقطرة', en: 'Filter' }, accent: 'copper', illustration: 'dripper', sort: 2, hidden: false },
-  { id: C.tea, name: { ar: 'شاي وماتشا', en: 'Tea & Matcha' }, accent: 'maroon', illustration: 'glass', sort: 3, hidden: false },
-  { id: C.sweets, name: { ar: 'حلا ومخبوزات', en: 'Sweets & Bakes' }, accent: 'red', illustration: 'plate', sort: 4, hidden: false },
-  { id: C.beans, name: { ar: 'بن للبيت', en: 'Retail Beans' }, accent: 'navy', illustration: 'bag', sort: 5, hidden: false },
+  { id: C.v60, name: { ar: 'قهوة مقطرة', en: 'V60' }, accent: 'copper', illustration: 'dripper', sort: 2, hidden: false },
+  { id: C.manual, name: { ar: 'اسبريسو يدوي', en: 'Manual Espresso' }, accent: 'maroon', illustration: 'cup', sort: 3, hidden: false },
+  { id: C.topShelf, name: { ar: 'المحاصيل الفاخرة', en: 'Top Shelf' }, accent: 'maroon', illustration: 'bag', sort: 4, hidden: false },
+  { id: C.beans, name: { ar: 'بن', en: 'Beans' }, accent: 'navy', illustration: 'bag', sort: 5, hidden: false },
+  { id: C.equipment, name: { ar: 'معدات', en: 'Equipment' }, accent: 'copper', illustration: 'dripper', sort: 6, hidden: false },
 ]
+
+/** Category ids of the earlier 12-item starter menu, removed by load-full-menu.sql. */
+export const retiredCategoryIds = ['0b1d2c3e-0000-4000-8000-000000000004', '0b1d2c3e-0000-4000-8000-000000000005']
 
 const itemId = (i: number) => `1c2e3a4b-0000-4000-8000-${String(i + 1).padStart(12, '0')}`
 
-type SeedItem = Omit<MenuItem, 'id' | 'sort' | 'photo' | 'soldOutOn' | 'foodicsId' | 'size' | 'details'> &
-  Partial<Pick<MenuItem, 'size' | 'details' | 'soldOutOn'>>
+// Neighbouring tiles get contrasting colours; reds/pinks stay out (red photo backdrops).
+const CYCLE = ['#F2B233', '#2D5BD7', '#94D6BA', '#F08A4B', '#1F2A4D', '#B5CF6B', '#8CC4EC', '#C27236', '#187C78', '#E8D44D', '#2A2522', '#E9DCC0', '#7A8F5B']
 
-const items: SeedItem[] = [
-  {
-    categoryId: C.hot,
-    name: { ar: 'لاتيه حار', en: 'Hot Latte' },
-    description: {
-      ar: 'دبل إسبريسو من محمصتنا مع حليب مبخّر ناعم وطبقة رغوة خفيفة.',
-      en: 'A double shot of our house espresso with silky steamed milk and a thin layer of foam.',
-    },
-    price: 1500,
-    color: '#F2B233',
-  },
-  {
-    categoryId: C.hot,
-    name: { ar: 'كورتادو', en: 'Cortado' },
-    description: {
-      ar: 'إسبريسو مع كمية مساوية من الحليب الدافئ. قصير وقوي ومتوازن.',
-      en: 'Espresso cut with an equal measure of warm milk. Short, strong and balanced.',
-    },
-    price: 1100,
-    color: '#2D5BD7',
-  },
-  {
-    categoryId: C.iced,
-    name: { ar: 'لاتيه بارد', en: 'Iced Latte' },
-    description: {
-      ar: 'إسبريسو يُسكب على حليب بارد وثلج. ناعم ومنعش.',
-      en: 'Espresso poured over cold milk and ice. Smooth and refreshing.',
-    },
-    price: 1500,
-    color: '#8CC4EC',
-  },
-  {
-    categoryId: C.iced,
-    name: { ar: 'إسبريسو فريدو', en: 'Espresso Freddo' },
-    description: {
-      ar: 'إسبريسو مخفوق بقوة مع الثلج حتى تتكوّن رغوة كثيفة، يُقدَّم بارداً.',
-      en: 'Espresso shaken hard over ice until thick and foamy, served cold.',
-    },
-    price: 1000,
-    color: '#1F2A4D',
-  },
-  {
-    categoryId: C.filter,
-    name: { ar: 'اليمن حراز عديني', en: 'Yemen Haraz Udaini' },
-    description: {
-      ar: 'من مدرّجات حراز في اليمن. صنف عريق بقوام غني وحلاوة الفواكه المجففة.',
-      en: 'From the terraces of Haraz, Yemen. A heritage variety with a rich body and dried-fruit sweetness.',
-    },
-    price: 2000,
-    color: '#C27236',
-    details: {
-      origin: { ar: 'حراز، اليمن', en: 'Haraz, Yemen' },
-      process: { ar: 'مجففة طبيعياً', en: 'Natural' },
-      notes: [
-        { ar: 'تين مجفف', en: 'Dried fig' },
-        { ar: 'كاكاو', en: 'Cocoa' },
-        { ar: 'زبيب', en: 'Raisin' },
-      ],
-    },
-  },
-  {
-    categoryId: C.filter,
-    name: { ar: 'إثيوبيا قديب', en: 'Ethiopia Gedeb' },
-    description: {
-      ar: 'قهوة زهرية خفيفة بحموضة مشرقة، تتألق بالتقطير.',
-      en: 'Light and floral with a bright acidity. Shines as a pour-over.',
-    },
-    price: 1800,
-    color: '#E8D44D',
-    details: {
-      origin: { ar: 'قديب، إثيوبيا', en: 'Gedeb, Ethiopia' },
-      process: { ar: 'مغسولة', en: 'Washed' },
-      notes: [
-        { ar: 'ياسمين', en: 'Jasmine' },
-        { ar: 'ليمون', en: 'Lemon' },
-        { ar: 'شاي أسود', en: 'Black tea' },
-      ],
-    },
-  },
-  {
-    categoryId: C.filter,
-    name: { ar: 'بنما', en: 'Panama' },
-    description: {
-      ar: 'محصول من مرتفعات بوكيتي، حلو ونظيف بقوام عسلي.',
-      en: 'A Boquete highland lot. Sweet and clean with a honeyed body.',
-    },
-    price: 2000,
-    color: '#187C78',
-    details: {
-      origin: { ar: 'بوكيتي، بنما', en: 'Boquete, Panama' },
-      process: { ar: 'معالجة عسلية', en: 'Honey' },
-      notes: [
-        { ar: 'خوخ', en: 'Peach' },
-        { ar: 'عسل', en: 'Honey' },
-        { ar: 'برتقال', en: 'Orange' },
-      ],
-    },
-  },
-  {
-    categoryId: C.tea,
-    name: { ar: 'ماتشا لاتيه', en: 'Matcha Latte' },
-    description: {
-      ar: 'ماتشا ياباني فاخر مخفوق يدوياً على حليب بارد.',
-      en: 'Ceremonial-grade Japanese matcha, whisked by hand over cold milk.',
-    },
-    price: 2100,
-    color: '#6E9A3C',
-  },
-  {
-    categoryId: C.tea,
-    name: { ar: 'شاي كرك', en: 'Karak Tea' },
-    description: {
-      ar: 'شاي أسود مطبوخ على مهل مع الهيل والحليب.',
-      en: 'Black tea slow-cooked with cardamom and milk.',
-    },
-    price: 900,
-    color: '#F08A4B',
-  },
-  {
-    categoryId: C.sweets,
-    name: { ar: 'كيكة التمر', en: 'Date Cake' },
-    description: {
-      ar: 'كيكة طرية بتمر الخلاص مع صوص التوفي.',
-      en: 'Soft cake made with Khalas dates and a toffee sauce.',
-    },
-    price: 1600,
-    color: '#2A2522',
-  },
-  {
-    categoryId: C.sweets,
-    name: { ar: 'كوكيز الفستق', en: 'Pistachio Cookie' },
-    description: {
-      ar: 'كوكيز بالزبدة محشو بكريمة الفستق الحلبي.',
-      en: 'Butter cookie filled with Aleppo pistachio cream.',
-    },
-    price: 1200,
-    color: '#B5CF6B',
-  },
-  {
-    categoryId: C.beans,
-    name: { ar: 'إثيوبيا أوروميا', en: 'Ethiopia Oromia' },
-    description: {
-      ar: 'بن مختص محمّص للتقطير، لتحضيره في البيت.',
-      en: 'Specialty beans roasted for filter, to brew at home.',
-    },
-    price: 4900,
-    size: { ar: '٢٥٠ غ', en: '250 g' },
-    color: '#94D6BA',
-    details: {
-      origin: { ar: 'أوروميا، إثيوبيا', en: 'Oromia, Ethiopia' },
-      process: { ar: 'مجففة طبيعياً', en: 'Natural' },
-      notes: [
-        { ar: 'توت أزرق', en: 'Blueberry' },
-        { ar: 'شوكولاتة', en: 'Chocolate' },
-        { ar: 'برغموت', en: 'Bergamot' },
-      ],
-    },
-  },
+const NONE: Bilingual = { ar: '', en: '' }
+const g125: Bilingual = { ar: '١٢٥ غ', en: '125 g' }
+const g250: Bilingual = { ar: '٢٥٠ غ', en: '250 g' }
+
+type Row = [category: string, ar: string, en: string, sar: number, extra?: { description?: Bilingual; size?: Bilingual; color?: string }]
+
+const rows: Row[] = [
+  // Hot
+  [C.hot, 'لاتيه حار', 'Hot Latte', 15, { description: { ar: 'دبل إسبريسو مع حليب مبخّر ناعم وطبقة رغوة خفيفة.', en: 'Double espresso with silky steamed milk and a thin layer of foam.' } }],
+  [C.hot, 'فلات وايت', 'Flat White', 14, { description: { ar: 'إسبريسو مركّز مع حليب مبخّر قليل وقوام مخملي.', en: 'Concentrated espresso with a little velvety steamed milk.' } }],
+  [C.hot, 'كابتشينو', 'Cappuccino', 15, { description: { ar: 'إسبريسو مع حليب مبخّر ورغوة كثيفة.', en: 'Espresso with steamed milk and a thick layer of foam.' } }],
+  [C.hot, 'كورتادو', 'Cortado', 11, { description: { ar: 'إسبريسو مع كمية مساوية من الحليب الدافئ.', en: 'Espresso cut with an equal measure of warm milk.' } }],
+  [C.hot, 'امريكانو', 'Americano', 10, { description: { ar: 'إسبريسو مع ماء حار.', en: 'Espresso topped up with hot water.' } }],
+  // Iced
+  [C.iced, 'لاتيه بارد', 'Iced Latte', 15, { description: { ar: 'إسبريسو على حليب بارد وثلج.', en: 'Espresso over cold milk and ice.' } }],
+  [C.iced, 'امريكانو بارد', 'Iced Americano', 10, { description: { ar: 'إسبريسو مع ماء بارد وثلج.', en: 'Espresso with cold water and ice.' } }],
+  [C.iced, 'اسبريسو بارد', 'Iced Espresso', 9, { description: { ar: 'شوت إسبريسو على الثلج.', en: 'A shot of espresso over ice.' } }],
+  [C.iced, 'ماتشا لاتيه', 'Matcha Latte', 21, { description: { ar: 'ماتشا مخفوقة على حليب بارد وثلج.', en: 'Whisked matcha over cold milk and ice.' }, color: '#6E9A3C' }],
+  [C.iced, 'إسبريسو فريدو', 'Espresso Freddo', 10, { description: { ar: 'إسبريسو مخفوق مع الثلج حتى تتكوّن رغوة كثيفة.', en: 'Espresso shaken over ice until thick and foamy.' } }],
+  [C.iced, 'لاتيه فريدو', 'Latte Freddo', 11, { description: { ar: 'إسبريسو فريدو مع حليب بارد.', en: 'Espresso freddo with cold milk.' } }],
+  // V60
+  [C.v60, 'بوكس القهوة ١٫٥ لتر', 'Coffee Box 1.5L', 49, { description: { ar: 'قهوة مقطرة للمشاركة، تكفي المجموعة.', en: 'Filter coffee to share, enough for a group.' } }],
+  [C.v60, 'البرازيل', 'Brazil', 14],
+  [C.v60, 'بنما', 'Panama', 20],
+  [C.v60, 'عنب', 'Grape', 22],
+  [C.v60, 'اثيوبيا قيدب', 'Ethiopia Gadeb', 18],
+  [C.v60, 'كولومبيا اليغرو', 'Colombia Alegro', 14],
+  [C.v60, 'اثيوبيا شاكيسو', 'Ethiopia Shakiso', 14],
+  [C.v60, 'حراز عُديني', 'Yemen Haraz Udaini', 20],
+  // Manual espresso
+  [C.manual, 'عنب', 'Grape ESP', 20],
+  [C.manual, 'البرازيل فازيندا', 'Brazil Fazenda ESP', 12],
+  [C.manual, 'اوروميو', 'Ethiopia Oromio ESP', 12],
+  [C.manual, 'بنما', 'Panama ESP', 18],
+  [C.manual, 'اثيوبيا قيدب', 'Ethiopia Gadeb ESP', 16],
+  [C.manual, 'كولومبيا اليغرو', 'Colombia Alegro ESP', 14],
+  [C.manual, 'اثيوبيا شاكيسو', 'Ethiopia Shakiso ESP', 14],
+  [C.manual, 'حراز عُديني', 'Yemen Haraz Udaini ESP', 18],
+  [C.manual, 'غواتيمالا', 'Guatemala ESP', 12],
+  // Top shelf (125 g bags)
+  [C.topShelf, 'بنما', 'Panama', 46, { size: g125 }],
+  [C.topShelf, 'عنب', 'Grape', 62, { size: g125 }],
+  [C.topShelf, 'اثيوبيا قيدب', 'Ethiopia Gadeb', 39, { size: g125 }],
+  [C.topShelf, 'حراز عُديني', 'Yemen Haraz Udaini', 89, { size: g125 }],
+  // Beans (250 g bags and drip bags)
+  [C.beans, 'البرازيل', 'Brazil', 39, { size: g250 }],
+  [C.beans, 'اوروميو', 'Ethiopia Oromio', 49, { size: g250 }],
+  [C.beans, 'كولومبيا اليغرو', 'Colombia Alegro', 59, { size: g250 }],
+  [C.beans, 'غواتيمالا', 'Guatemala', 49, { size: g250 }],
+  [C.beans, 'أظرف قهوة برازيلي', 'Brazil Drip Bags', 36],
+  [C.beans, 'أظرف قهوة كولومبي', 'Colombia Drip Bags', 38],
+  [C.beans, 'أظرف قهوة إثيوبي', 'Ethiopia Drip Bags', 38],
+  // Equipment
+  [C.equipment, 'فلاتر كافيك ٠٢ ورقية بيضاء ١٠٠ حبة', 'CAFEC V60 02 Paper Filters ×100', 23],
 ]
 
-/** Items that ship marked sold out, so the state can be judged. */
-const SOLD_OUT_DEMO = new Set(['Cortado'])
-
-export function buildSeedItems(today: string): MenuItem[] {
+export function buildSeedItems(_today: string): MenuItem[] {
   const perCategory = new Map<string, number>()
-  return items.map((it, i) => {
-    const sort = perCategory.get(it.categoryId) ?? 0
-    perCategory.set(it.categoryId, sort + 1)
+  return rows.map(([categoryId, ar, en, sar, extra], i) => {
+    const sort = perCategory.get(categoryId) ?? 0
+    perCategory.set(categoryId, sort + 1)
     return {
-      ...it,
       id: itemId(i),
-      sort,
+      categoryId,
+      name: { ar, en },
+      description: extra?.description ?? NONE,
+      price: sar * 100,
+      size: extra?.size ?? null,
+      color: extra?.color ?? CYCLE[i % CYCLE.length],
       photo: null,
+      soldOutOn: null,
+      details: null,
+      sort,
       foodicsId: null,
-      size: it.size ?? null,
-      details: it.details ?? null,
-      soldOutOn: SOLD_OUT_DEMO.has(it.name.en) ? today : null,
     }
   })
 }
