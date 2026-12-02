@@ -7,9 +7,9 @@ delete from public.items;
 delete from public.categories where id in ('0b1d2c3e-0000-4000-8000-000000000004', '0b1d2c3e-0000-4000-8000-000000000005');
 
 insert into public.categories (id, name_ar, name_en, accent, illustration, sort, hidden, parent_id) values
-  ('0b1d2c3e-0000-4000-8000-000000000001', 'حار', 'HOT', 'red', 'cup', 0, false, null),
-  ('0b1d2c3e-0000-4000-8000-000000000002', 'بارد', 'ICED', 'navy', 'glass', 1, false, null),
-  ('0b1d2c3e-0000-4000-8000-000000000003', 'قهوة مقطرة', 'V60', 'copper', 'dripper', 2, false, null),
+  ('0b1d2c3e-0000-4000-8000-000000000001', 'حار', 'HOT', 'red', 'cup', 1, false, null),
+  ('0b1d2c3e-0000-4000-8000-000000000002', 'بارد', 'ICED', 'navy', 'glass', 2, false, null),
+  ('0b1d2c3e-0000-4000-8000-000000000003', 'قهوة مقطرة', 'V60', 'copper', 'dripper', 0, false, null),
   ('0b1d2c3e-0000-4000-8000-000000000006', 'بن', 'BEANS 250g', 'navy', 'bag', 3, false, null),
   ('0b1d2c3e-0000-4000-8000-000000000009', 'معدات', 'Equipment', 'copper', 'dripper', 4, false, null),
   ('0b1d2c3e-0000-4000-8000-000000000008', 'المحاصيل الفاخرة', 'Top Shelf', 'maroon', 'bag', 5, false, null),

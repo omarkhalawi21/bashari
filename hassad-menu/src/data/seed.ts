@@ -30,9 +30,9 @@ const C = {
 
 // Same names and order as the Hassad ordering app.
 export const seedCategories: Category[] = [
-  { id: C.hot, name: { ar: 'حار', en: 'HOT' }, accent: 'red', illustration: 'cup', sort: 0, hidden: false, parentId: null },
-  { id: C.iced, name: { ar: 'بارد', en: 'ICED' }, accent: 'navy', illustration: 'glass', sort: 1, hidden: false, parentId: null },
-  { id: C.v60, name: { ar: 'قهوة مقطرة', en: 'V60' }, accent: 'copper', illustration: 'dripper', sort: 2, hidden: false, parentId: null },
+  { id: C.hot, name: { ar: 'حار', en: 'HOT' }, accent: 'red', illustration: 'cup', sort: 1, hidden: false, parentId: null },
+  { id: C.iced, name: { ar: 'بارد', en: 'ICED' }, accent: 'navy', illustration: 'glass', sort: 2, hidden: false, parentId: null },
+  { id: C.v60, name: { ar: 'قهوة مقطرة', en: 'V60' }, accent: 'copper', illustration: 'dripper', sort: 0, hidden: false, parentId: null },
   { id: C.beans, name: { ar: 'بن', en: 'BEANS 250g' }, accent: 'navy', illustration: 'bag', sort: 3, hidden: false, parentId: null },
   { id: C.equipment, name: { ar: 'معدات', en: 'Equipment' }, accent: 'copper', illustration: 'dripper', sort: 4, hidden: false, parentId: null },
   { id: C.topShelf, name: { ar: 'المحاصيل الفاخرة', en: 'Top Shelf' }, accent: 'maroon', illustration: 'bag', sort: 5, hidden: false, parentId: null },
