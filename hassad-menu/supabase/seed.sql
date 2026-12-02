@@ -1,16 +1,22 @@
--- Hassad menu: 7 categories, 40 items. Generated from src/data/seed.ts.
+-- Hassad menu: 13 categories, 40 items. Generated from src/data/seed.ts.
 -- Re-running replaces these rows (matched by id) but leaves anything you added.
 
-insert into public.categories (id, name_ar, name_en, accent, illustration, sort, hidden) values
-  ('0b1d2c3e-0000-4000-8000-000000000001', 'حار', 'HOT', 'red', 'cup', 0, false),
-  ('0b1d2c3e-0000-4000-8000-000000000002', 'بارد', 'ICED', 'navy', 'glass', 1, false),
-  ('0b1d2c3e-0000-4000-8000-000000000003', 'قهوة مقطرة', 'V60', 'copper', 'dripper', 2, false),
-  ('0b1d2c3e-0000-4000-8000-000000000006', 'بن', 'BEANS 250g', 'navy', 'bag', 3, false),
-  ('0b1d2c3e-0000-4000-8000-000000000009', 'معدات', 'Equipment', 'copper', 'dripper', 4, false),
-  ('0b1d2c3e-0000-4000-8000-000000000008', 'المحاصيل الفاخرة', 'Top Shelf', 'maroon', 'bag', 5, false),
-  ('0b1d2c3e-0000-4000-8000-000000000007', 'اسبريسو يدوي', 'MANUAL ESPRESSO', 'maroon', 'cup', 6, false)
+insert into public.categories (id, name_ar, name_en, accent, illustration, sort, hidden, parent_id) values
+  ('0b1d2c3e-0000-4000-8000-000000000001', 'حار', 'HOT', 'red', 'cup', 0, false, null),
+  ('0b1d2c3e-0000-4000-8000-000000000002', 'بارد', 'ICED', 'navy', 'glass', 1, false, null),
+  ('0b1d2c3e-0000-4000-8000-000000000003', 'قهوة مقطرة', 'V60', 'copper', 'dripper', 2, false, null),
+  ('0b1d2c3e-0000-4000-8000-000000000006', 'بن', 'BEANS 250g', 'navy', 'bag', 3, false, null),
+  ('0b1d2c3e-0000-4000-8000-000000000009', 'معدات', 'Equipment', 'copper', 'dripper', 4, false, null),
+  ('0b1d2c3e-0000-4000-8000-000000000008', 'المحاصيل الفاخرة', 'Top Shelf', 'maroon', 'bag', 5, false, null),
+  ('0b1d2c3e-0000-4000-8000-000000000007', 'اسبريسو يدوي', 'MANUAL ESPRESSO', 'maroon', 'cup', 6, false, null),
+  ('0b1d2c3e-0000-4000-8000-000000000011', 'كلاسيك', 'Classic', 'maroon', 'cup', 0, false, '0b1d2c3e-0000-4000-8000-000000000003'),
+  ('0b1d2c3e-0000-4000-8000-000000000012', 'فروتي', 'Fruity', 'maroon', 'cup', 1, false, '0b1d2c3e-0000-4000-8000-000000000003'),
+  ('0b1d2c3e-0000-4000-8000-000000000013', 'بريميوم', 'Premium', 'maroon', 'cup', 2, false, '0b1d2c3e-0000-4000-8000-000000000003'),
+  ('0b1d2c3e-0000-4000-8000-000000000014', 'كلاسيك', 'Classic', 'maroon', 'cup', 0, false, '0b1d2c3e-0000-4000-8000-000000000007'),
+  ('0b1d2c3e-0000-4000-8000-000000000015', 'فروتي', 'Fruity', 'maroon', 'cup', 1, false, '0b1d2c3e-0000-4000-8000-000000000007'),
+  ('0b1d2c3e-0000-4000-8000-000000000016', 'بريميوم', 'Premium', 'maroon', 'cup', 2, false, '0b1d2c3e-0000-4000-8000-000000000007')
 on conflict (id) do update set name_ar = excluded.name_ar, name_en = excluded.name_en, accent = excluded.accent,
-  illustration = excluded.illustration, sort = excluded.sort, hidden = excluded.hidden;
+  illustration = excluded.illustration, sort = excluded.sort, hidden = excluded.hidden, parent_id = excluded.parent_id;
 
 insert into public.items (id, category_id, name_ar, name_en, description_ar, description_en, price_halalas,
   size_ar, size_en, color, sold_out_on, details, sort) values
@@ -25,14 +31,14 @@ insert into public.items (id, category_id, name_ar, name_en, description_ar, des
   ('1c2e3a4b-0000-4000-8000-000000000009', '0b1d2c3e-0000-4000-8000-000000000002', 'ماتشا لاتيه', 'Matcha Latte', 'ماتشا مخفوقة على حليب بارد وثلج.', 'Whisked matcha over cold milk and ice.', 2100, null, null, '#187C78', null, null, 3),
   ('1c2e3a4b-0000-4000-8000-000000000010', '0b1d2c3e-0000-4000-8000-000000000002', 'إسبريسو فريدو', 'Espresso Freddo', 'إسبريسو مخفوق مع الثلج حتى تتكوّن رغوة كثيفة.', 'Espresso shaken over ice until thick and foamy.', 1000, null, null, '#E8D44D', null, null, 4),
   ('1c2e3a4b-0000-4000-8000-000000000011', '0b1d2c3e-0000-4000-8000-000000000002', 'لاتيه فريدو', 'Latte Freddo', 'إسبريسو فريدو مع حليب بارد.', 'Espresso freddo with cold milk.', 1100, null, null, '#2A2522', null, null, 5),
-  ('1c2e3a4b-0000-4000-8000-000000000012', '0b1d2c3e-0000-4000-8000-000000000003', 'بوكس القهوة', 'Coffee Box 1.5L', 'قهوة مقطرة للمشاركة.', 'Filter coffee to share.', 4900, null, null, '#E9DCC0', null, null, 0),
-  ('1c2e3a4b-0000-4000-8000-000000000013', '0b1d2c3e-0000-4000-8000-000000000003', 'البرازيل', 'BRAZIL', '', '', 1400, null, null, '#7A8F5B', null, null, 1),
-  ('1c2e3a4b-0000-4000-8000-000000000014', '0b1d2c3e-0000-4000-8000-000000000003', 'بنما', 'Panama', '', '', 2000, null, null, '#F2B233', null, null, 2),
-  ('1c2e3a4b-0000-4000-8000-000000000015', '0b1d2c3e-0000-4000-8000-000000000003', 'عنب', 'GRAPE', '', '', 2200, null, null, '#2D5BD7', null, null, 3),
-  ('1c2e3a4b-0000-4000-8000-000000000016', '0b1d2c3e-0000-4000-8000-000000000003', 'اثيوبيا قيدب', 'ETHIOPIA GADEB', '', '', 1800, null, null, '#94D6BA', null, null, 4),
-  ('1c2e3a4b-0000-4000-8000-000000000017', '0b1d2c3e-0000-4000-8000-000000000003', 'كولومبيا اليغرو', 'COLOMBIA ALEGRO', '', '', 1400, null, null, '#F08A4B', null, null, 5),
-  ('1c2e3a4b-0000-4000-8000-000000000018', '0b1d2c3e-0000-4000-8000-000000000003', 'اثيوبيا شاكيسو', 'Ethiopia Shakiso', '', '', 1400, null, null, '#1F2A4D', null, null, 6),
-  ('1c2e3a4b-0000-4000-8000-000000000019', '0b1d2c3e-0000-4000-8000-000000000003', 'حراز عُديني', 'YEMEN HARAZ UDAINI', '', '', 2000, null, null, '#B5CF6B', null, null, 7),
+  ('1c2e3a4b-0000-4000-8000-000000000012', '0b1d2c3e-0000-4000-8000-000000000011', 'بوكس القهوة', 'Coffee Box 1.5L', 'قهوة مقطرة للمشاركة.', 'Filter coffee to share.', 4900, null, null, '#E9DCC0', null, null, 0),
+  ('1c2e3a4b-0000-4000-8000-000000000013', '0b1d2c3e-0000-4000-8000-000000000011', 'البرازيل', 'BRAZIL', '', '', 1400, null, null, '#7A8F5B', null, null, 1),
+  ('1c2e3a4b-0000-4000-8000-000000000014', '0b1d2c3e-0000-4000-8000-000000000013', 'بنما', 'Panama', '', '', 2000, null, null, '#F2B233', null, null, 0),
+  ('1c2e3a4b-0000-4000-8000-000000000015', '0b1d2c3e-0000-4000-8000-000000000013', 'عنب', 'GRAPE', '', '', 2200, null, null, '#2D5BD7', null, null, 1),
+  ('1c2e3a4b-0000-4000-8000-000000000016', '0b1d2c3e-0000-4000-8000-000000000012', 'اثيوبيا قيدب', 'ETHIOPIA GADEB', '', '', 1800, null, null, '#94D6BA', null, null, 0),
+  ('1c2e3a4b-0000-4000-8000-000000000017', '0b1d2c3e-0000-4000-8000-000000000011', 'كولومبيا اليغرو', 'COLOMBIA ALEGRO', '', '', 1400, null, null, '#F08A4B', null, null, 2),
+  ('1c2e3a4b-0000-4000-8000-000000000018', '0b1d2c3e-0000-4000-8000-000000000012', 'اثيوبيا شاكيسو', 'Ethiopia Shakiso', '', '', 1400, null, null, '#1F2A4D', null, null, 1),
+  ('1c2e3a4b-0000-4000-8000-000000000019', '0b1d2c3e-0000-4000-8000-000000000013', 'حراز عُديني', 'YEMEN HARAZ UDAINI', '', '', 2000, null, null, '#B5CF6B', null, null, 2),
   ('1c2e3a4b-0000-4000-8000-000000000020', '0b1d2c3e-0000-4000-8000-000000000006', 'البرازيل', 'Brazil 250g', '', '', 3900, null, null, '#8CC4EC', null, null, 0),
   ('1c2e3a4b-0000-4000-8000-000000000021', '0b1d2c3e-0000-4000-8000-000000000006', 'اوروميو', 'ETHIOPIA OROMIO 250G', '', '', 4900, null, null, '#C27236', null, null, 1),
   ('1c2e3a4b-0000-4000-8000-000000000022', '0b1d2c3e-0000-4000-8000-000000000006', 'أظرف قهوة برازيلي', 'Brazil Drip Bags', '', '', 3600, null, null, '#187C78', null, null, 2),
@@ -45,15 +51,15 @@ insert into public.items (id, category_id, name_ar, name_en, description_ar, des
   ('1c2e3a4b-0000-4000-8000-000000000029', '0b1d2c3e-0000-4000-8000-000000000008', 'عنب', '125g Grape', '', '', 6200, null, null, '#94D6BA', null, null, 1),
   ('1c2e3a4b-0000-4000-8000-000000000030', '0b1d2c3e-0000-4000-8000-000000000008', 'اثيوبيا قيدب', '125g ETHIOPIA GADEB', '', '', 3900, null, null, '#F08A4B', null, null, 2),
   ('1c2e3a4b-0000-4000-8000-000000000031', '0b1d2c3e-0000-4000-8000-000000000008', 'حراز عُديني', 'YEMEN HARAZ UDAINI 125g', '', '', 8900, null, null, '#1F2A4D', null, null, 3),
-  ('1c2e3a4b-0000-4000-8000-000000000032', '0b1d2c3e-0000-4000-8000-000000000007', 'عنب', 'GRAPE ESP', '', '', 2000, null, null, '#B5CF6B', null, null, 0),
-  ('1c2e3a4b-0000-4000-8000-000000000033', '0b1d2c3e-0000-4000-8000-000000000007', 'البرازيل', 'BRAZIL FAZENDA ESP', '', '', 1200, null, null, '#8CC4EC', null, null, 1),
-  ('1c2e3a4b-0000-4000-8000-000000000034', '0b1d2c3e-0000-4000-8000-000000000007', 'اوروميو', 'ETHIOPIA OROMIO ESP', '', '', 1200, null, null, '#C27236', null, null, 2),
-  ('1c2e3a4b-0000-4000-8000-000000000035', '0b1d2c3e-0000-4000-8000-000000000007', 'بنما', 'PANAMA ESP', '', '', 1800, null, null, '#187C78', null, null, 3),
-  ('1c2e3a4b-0000-4000-8000-000000000036', '0b1d2c3e-0000-4000-8000-000000000007', 'اثيوبيا قيدب', 'ETHIOPIA GADEB ESP', '', '', 1600, null, null, '#E8D44D', null, null, 4),
-  ('1c2e3a4b-0000-4000-8000-000000000037', '0b1d2c3e-0000-4000-8000-000000000007', 'كولومبيا اليغرو', 'COLOMBIA ALEGRO ESP', '', '', 1400, null, null, '#2A2522', null, null, 5),
-  ('1c2e3a4b-0000-4000-8000-000000000038', '0b1d2c3e-0000-4000-8000-000000000007', 'اثيوبيا شاكيسو', 'ETHIOPIA SHAKISO ESP', '', '', 1400, null, null, '#E9DCC0', null, null, 6),
-  ('1c2e3a4b-0000-4000-8000-000000000039', '0b1d2c3e-0000-4000-8000-000000000007', 'حراز عُديني', 'YEMEN HARAZ UDAINI ESP', '', '', 1800, null, null, '#7A8F5B', null, null, 7),
-  ('1c2e3a4b-0000-4000-8000-000000000040', '0b1d2c3e-0000-4000-8000-000000000007', 'غواتيمالا', 'GUATEMALA ESP', '', '', 1200, null, null, '#F2B233', null, null, 8)
+  ('1c2e3a4b-0000-4000-8000-000000000032', '0b1d2c3e-0000-4000-8000-000000000016', 'عنب', 'GRAPE ESP', '', '', 2000, null, null, '#B5CF6B', null, null, 0),
+  ('1c2e3a4b-0000-4000-8000-000000000033', '0b1d2c3e-0000-4000-8000-000000000014', 'البرازيل', 'BRAZIL FAZENDA ESP', '', '', 1200, null, null, '#8CC4EC', null, null, 0),
+  ('1c2e3a4b-0000-4000-8000-000000000034', '0b1d2c3e-0000-4000-8000-000000000015', 'اوروميو', 'ETHIOPIA OROMIO ESP', '', '', 1200, null, null, '#C27236', null, null, 0),
+  ('1c2e3a4b-0000-4000-8000-000000000035', '0b1d2c3e-0000-4000-8000-000000000016', 'بنما', 'PANAMA ESP', '', '', 1800, null, null, '#187C78', null, null, 1),
+  ('1c2e3a4b-0000-4000-8000-000000000036', '0b1d2c3e-0000-4000-8000-000000000015', 'اثيوبيا قيدب', 'ETHIOPIA GADEB ESP', '', '', 1600, null, null, '#E8D44D', null, null, 1),
+  ('1c2e3a4b-0000-4000-8000-000000000037', '0b1d2c3e-0000-4000-8000-000000000014', 'كولومبيا اليغرو', 'COLOMBIA ALEGRO ESP', '', '', 1400, null, null, '#2A2522', null, null, 1),
+  ('1c2e3a4b-0000-4000-8000-000000000038', '0b1d2c3e-0000-4000-8000-000000000015', 'اثيوبيا شاكيسو', 'ETHIOPIA SHAKISO ESP', '', '', 1400, null, null, '#E9DCC0', null, null, 2),
+  ('1c2e3a4b-0000-4000-8000-000000000039', '0b1d2c3e-0000-4000-8000-000000000016', 'حراز عُديني', 'YEMEN HARAZ UDAINI ESP', '', '', 1800, null, null, '#7A8F5B', null, null, 2),
+  ('1c2e3a4b-0000-4000-8000-000000000040', '0b1d2c3e-0000-4000-8000-000000000014', 'غواتيمالا', 'GUATEMALA ESP', '', '', 1200, null, null, '#F2B233', null, null, 2)
 on conflict (id) do update set category_id = excluded.category_id, name_ar = excluded.name_ar, name_en = excluded.name_en,
   description_ar = excluded.description_ar, description_en = excluded.description_en, price_halalas = excluded.price_halalas,
   size_ar = excluded.size_ar, size_en = excluded.size_en, color = excluded.color, details = excluded.details, sort = excluded.sort;

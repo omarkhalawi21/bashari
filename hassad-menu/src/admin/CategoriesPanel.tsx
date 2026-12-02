@@ -2,13 +2,27 @@ import { useState } from 'react'
 import { menuAdmin } from '../data'
 import type { Category, MenuData } from '../data/types'
 import { Bi, Button, Label, TextInput, Toggle } from './ui'
+import { treeOrder } from './tree'
 
 export function CategoriesPanel({ menu, reload }: { menu: MenuData; reload: () => Promise<void> }) {
-  const sorted = [...menu.categories].sort((a, b) => a.sort - b.sort)
+  const tree = treeOrder(menu.categories)
+  const tops = tree.filter((t) => t.depth === 0).map((t) => t.category)
+  const subsOf = (id: string) => tree.filter((t) => t.category.parentId === id).map((t) => t.category)
   const [adding, setAdding] = useState<Category | null>(null)
 
-  const move = async (i: number, d: -1 | 1) => {
-    const ids = sorted.map((c) => c.id)
+  const blank = (parentId: string | null, sort: number): Category => ({
+    id: crypto.randomUUID(),
+    name: { ar: '', en: '' },
+    accent: 'maroon',
+    illustration: 'cup',
+    sort,
+    hidden: false,
+    parentId,
+  })
+
+  /** Swap a category with its neighbour among its siblings. */
+  const move = async (siblings: Category[], i: number, d: -1 | 1) => {
+    const ids = siblings.map((c) => c.id)
     const j = i + d
     if (j < 0 || j >= ids.length) return
     ;[ids[i], ids[j]] = [ids[j], ids[i]]
@@ -16,32 +30,60 @@ export function CategoriesPanel({ menu, reload }: { menu: MenuData; reload: () =
     await reload()
   }
 
+  const count = (id: string) => menu.items.filter((it) => it.categoryId === id).length
+  const doneAdding = async () => {
+    setAdding(null)
+    await reload()
+  }
+
   return (
     <div className="scroll-area h-full px-8 pb-32 pt-6">
       <div className="mx-auto max-w-[980px] space-y-4">
         <p className="en-text text-[14px] text-ink/60">
-          Categories appear on the menu in this order. Hidden or empty categories are not shown to customers.
+          Categories appear on the menu in this order. Sub-categories (e.g. Classic, Fruity, Premium) show as a second
+          row of tabs inside their category. Hidden or empty ones are not shown to customers.
         </p>
-        {sorted.map((c, i) => (
-          <CategoryRow
-            key={c.id}
-            category={c}
-            count={menu.items.filter((it) => it.categoryId === c.id).length}
-            first={i === 0}
-            last={i === sorted.length - 1}
-            onMove={(d) => void move(i, d)}
-            reload={reload}
-          />
-        ))}
-        {adding ? (
-          <CategoryRow category={adding} count={0} first last isNew onMove={() => {}} reload={async () => { setAdding(null); await reload() }} />
+        {tops.map((top, i) => {
+          const subs = subsOf(top.id)
+          return (
+            <div key={top.id} className="space-y-3">
+              <CategoryRow
+                category={top}
+                count={count(top.id)}
+                subCount={subs.length}
+                first={i === 0}
+                last={i === tops.length - 1}
+                onMove={(d) => void move(tops, i, d)}
+                reload={reload}
+              />
+              <div className="space-y-3 ps-12">
+                {subs.map((sub, j) => (
+                  <CategoryRow
+                    key={sub.id}
+                    category={sub}
+                    count={count(sub.id)}
+                    subCount={0}
+                    first={j === 0}
+                    last={j === subs.length - 1}
+                    onMove={(d) => void move(subs, j, d)}
+                    reload={reload}
+                  />
+                ))}
+                {adding?.parentId === top.id ? (
+                  <CategoryRow category={adding} count={0} subCount={0} first last isNew onMove={() => {}} reload={doneAdding} />
+                ) : (
+                  <Button className="min-h-[48px] border-dashed text-[14px]" onClick={() => setAdding(blank(top.id, subs.length))}>
+                    <Bi ar={`+ قسم فرعي داخل ${top.name.ar}`} en={`Add sub-category to ${top.name.en}`} />
+                  </Button>
+                )}
+              </div>
+            </div>
+          )
+        })}
+        {adding && adding.parentId === null ? (
+          <CategoryRow category={adding} count={0} subCount={0} first last isNew onMove={() => {}} reload={doneAdding} />
         ) : (
-          <Button
-            className="w-full border-dashed"
-            onClick={() =>
-              setAdding({ id: crypto.randomUUID(), name: { ar: '', en: '' }, accent: 'maroon', illustration: 'cup', sort: sorted.length, hidden: false })
-            }
-          >
+          <Button className="w-full border-dashed" onClick={() => setAdding(blank(null, tops.length))}>
             <Bi ar="+ إضافة قسم" en="Add category" />
           </Button>
         )}
@@ -53,6 +95,7 @@ export function CategoriesPanel({ menu, reload }: { menu: MenuData; reload: () =
 function CategoryRow({
   category,
   count,
+  subCount,
   first,
   last,
   isNew,
@@ -61,6 +104,7 @@ function CategoryRow({
 }: {
   category: Category
   count: number
+  subCount: number
   first: boolean
   last: boolean
   isNew?: boolean
@@ -84,7 +128,7 @@ function CategoryRow({
   }
 
   return (
-    <div className="rounded-[22px] bg-white p-5" style={{ borderInlineStart: '8px solid #BA2A29' }}>
+    <div className="rounded-[22px] bg-white p-5" style={{ borderInlineStart: `8px solid ${category.parentId ? '#E4A9A8' : '#BA2A29'}` }}>
       <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-4">
         <Label ar="الاسم بالعربي" en="Arabic name">
           <TextInput lang="ar" value={c.name.ar} onChange={(e) => setC({ ...c, name: { ...c.name, ar: e.target.value } })} />
@@ -108,8 +152,8 @@ function CategoryRow({
         </span>
         <Button
           tone="danger"
-          disabled={busy || count > 0}
-          title={count > 0 ? 'Move or delete its items first' : undefined}
+          disabled={busy || count > 0 || subCount > 0}
+          title={count > 0 || subCount > 0 ? 'Move or delete its drinks and sub-categories first' : undefined}
           onClick={() => {
             if (isNew) return void reload()
             if (confirm(`Delete category “${c.name.en}”?`)) void act(() => menuAdmin.deleteCategory(c.id))

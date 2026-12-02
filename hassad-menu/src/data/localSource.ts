@@ -70,11 +70,12 @@ export const localAdmin: MenuAdmin = {
   async deleteCategory(id) {
     const m = await read()
     if (m.items.some((i) => i.categoryId === id)) throw new Error('Move or delete the drinks in this category first.')
+    if (m.categories.some((c) => c.parentId === id)) throw new Error('Delete its sub-categories first.')
     await write({ ...m, categories: m.categories.filter((c) => c.id !== id) })
   },
   async reorderCategories(ids) {
     const m = await read()
-    await write({ ...m, categories: m.categories.map((c) => ({ ...c, sort: ids.indexOf(c.id) })) })
+    await write({ ...m, categories: m.categories.map((c) => (ids.includes(c.id) ? { ...c, sort: ids.indexOf(c.id) } : c)) })
   },
   async uploadPhoto(_itemId, file) {
     // Store inline as a data URL; fine for a single-device preview.

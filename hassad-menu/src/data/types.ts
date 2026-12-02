@@ -17,6 +17,8 @@ export interface Category {
   illustration: Illustration
   sort: number
   hidden: boolean
+  /** Set for a sub-category (e.g. V60 › Fruity); null for a top-level category. */
+  parentId: string | null
 }
 
 export interface Photo {

@@ -20,12 +20,16 @@ export function MenuScreen() {
   const menu = useMenu()
   const [lang, setLang] = useState<Lang>('ar')
   const [catId, setCatId] = useState<string | null>(null)
+  const [subId, setSubId] = useState<string | null>(null)
   const [open, setOpen] = useState<MenuItem | null>(null)
   const [overflows, setOverflows] = useState(false)
   const row = useRef<HTMLDivElement>(null)
   const tabs = useRef<HTMLDivElement>(null)
 
   const section = menu.sections.find((s) => s.category.id === catId) ?? menu.sections[0]
+  // V60 / Manual Espresso have Classic · Fruity · Premium; show one at a time.
+  const sub = section?.subs.length ? (section.subs.find((s) => s.category.id === subId) ?? section.subs[0]) : null
+  const items = sub ? sub.items : (section?.items ?? [])
   const t = UI[lang]
   const dir = lang === 'ar' ? 'rtl' : 'ltr'
 
@@ -34,7 +38,7 @@ export function MenuScreen() {
     row.current?.scrollTo({ left: 0 })
     const el = row.current
     if (el) setOverflows(el.scrollWidth > el.clientWidth + 4)
-  }, [section?.category.id, lang, section?.items.length])
+  }, [section?.category.id, sub?.category.id, lang, items.length])
 
   // Keep the active tab visible.
   useEffect(() => {
@@ -50,6 +54,7 @@ export function MenuScreen() {
     setOpen(null)
     setLang('ar')
     setCatId(null)
+    setSubId(null)
     row.current?.scrollTo({ left: 0 })
   })
 
@@ -82,7 +87,10 @@ export function MenuScreen() {
                 key={category.id}
                 type="button"
                 data-tab={category.id}
-                onClick={() => setCatId(category.id)}
+                onClick={() => {
+                  setCatId(category.id)
+                  setSubId(null)
+                }}
                 className={`min-h-[56px] shrink-0 whitespace-nowrap rounded-[14px] border-2 px-5 text-[18px] font-semibold transition-colors duration-200 ${
                   active ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink/75'
                 }`}
@@ -112,14 +120,32 @@ export function MenuScreen() {
 
       {/* Product row */}
       <main className="relative flex min-h-0 flex-1 flex-col">
-        <div className="flex items-baseline gap-3 px-7 pt-6">
+        <div className="flex items-center gap-4 px-7 pt-5">
           <h1 className="text-[34px] font-bold leading-tight">{pick(section?.category.name, lang)}</h1>
-          <span className="text-[16px] text-muted">
-            {countLabel(section?.items.length ?? 0, lang)}
-          </span>
+          {section && section.subs.length > 0 ? (
+            <div className="flex gap-1 rounded-full bg-card p-1">
+              {section.subs.map((s) => {
+                const active = s.category.id === sub?.category.id
+                return (
+                  <button
+                    key={s.category.id}
+                    type="button"
+                    data-sub={s.category.id}
+                    onClick={() => setSubId(s.category.id)}
+                    className={`min-h-[52px] rounded-full px-6 text-[18px] font-semibold transition-colors duration-200 ${
+                      active ? 'bg-white text-brand shadow-[0_2px_8px_rgba(0,0,0,0.08)]' : 'text-ink/60'
+                    }`}
+                  >
+                    {pick(s.category.name, lang)}
+                  </button>
+                )
+              })}
+            </div>
+          ) : null}
+          <span className="text-[16px] text-muted">{countLabel(items.length, lang)}</span>
         </div>
           <motion.div
-            key={`${section?.category.id}-${lang}`}
+            key={`${section?.category.id}-${sub?.category.id ?? ''}-${lang}`}
             ref={row}
             className="no-scrollbar flex min-h-0 flex-1 snap-x snap-mandatory items-start gap-6 overflow-x-auto overflow-y-hidden px-7 pb-14 pt-4"
             style={{ scrollPaddingInline: 28 }}
@@ -127,7 +153,7 @@ export function MenuScreen() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
           >
-            {section?.items.map((item) => (
+            {items.map((item) => (
               <ProductCard
                 key={item.id}
                 item={item}

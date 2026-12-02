@@ -11,6 +11,7 @@ interface CategoryRow {
   illustration: Illustration
   sort: number
   hidden: boolean
+  parent_id: string | null
 }
 
 interface ItemRow {
@@ -44,6 +45,7 @@ const toCategory = (r: CategoryRow): Category => ({
   illustration: r.illustration,
   sort: r.sort,
   hidden: r.hidden,
+  parentId: r.parent_id ?? null,
 })
 
 const fromCategory = (c: Category): CategoryRow => ({
@@ -54,6 +56,7 @@ const fromCategory = (c: Category): CategoryRow => ({
   illustration: c.illustration,
   sort: c.sort,
   hidden: c.hidden,
+  parent_id: c.parentId,
 })
 
 const toItem = (r: ItemRow): MenuItem => ({

@@ -7,13 +7,23 @@ import { riyadhToday } from '../lib/format'
 const CACHE_KEY = 'hassad:menu-snapshot:v1'
 const POLL_MS = 5 * 60 * 1000
 
+export interface SubSection {
+  category: Category
+  items: MenuItem[]
+}
+
+export interface Section extends SubSection {
+  subs: SubSection[]
+}
+
 export interface MenuState {
   status: 'loading' | 'ready' | 'error'
   /** True when showing the last saved snapshot because the network failed. */
   offline: boolean
   categories: Category[]
-  /** Visible categories with their items, in display order. */
-  sections: { category: Category; items: MenuItem[] }[]
+  /** Top-level categories in display order. `items` includes the items of its
+   *  sub-categories; `subs` lists the sub-categories that have items. */
+  sections: Section[]
   /** All visible items flattened in display order (for prev/next). */
   ordered: MenuItem[]
   today: string
@@ -88,13 +98,20 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   }, [refresh])
 
   const value = useMemo<MenuState>(() => {
-    const categories = [...(data?.categories ?? [])].sort((a, b) => a.sort - b.sort)
-    const sections = categories
-      .filter((c) => !c.hidden)
-      .map((category) => ({
-        category,
-        items: (data?.items ?? []).filter((i) => i.categoryId === category.id).sort((a, b) => a.sort - b.sort),
-      }))
+    const categories = [...(data?.categories ?? [])]
+      .map((c) => ({ ...c, parentId: c.parentId ?? null }))
+      .sort((a, b) => a.sort - b.sort)
+    const itemsOf = (id: string) =>
+      (data?.items ?? []).filter((i) => i.categoryId === id).sort((a, b) => a.sort - b.sort)
+    const sections: Section[] = categories
+      .filter((c) => !c.hidden && !c.parentId)
+      .map((category) => {
+        const subs = categories
+          .filter((c) => c.parentId === category.id && !c.hidden)
+          .map((sub) => ({ category: sub, items: itemsOf(sub.id) }))
+          .filter((s) => s.items.length > 0)
+        return { category, subs, items: [...itemsOf(category.id), ...subs.flatMap((s) => s.items)] }
+      })
       .filter((s) => s.items.length > 0)
     return {
       status,

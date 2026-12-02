@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { menuAdmin } from '../data'
 import type { Category, MenuData, MenuItem } from '../data/types'
 import { ItemPhoto } from '../menu/parts'
+import { placeableCategories } from './tree'
 import { formatAmount, isSoldOut, riyadhToday } from '../lib/format'
 import { Bi, Button } from './ui'
 import { ItemEditor } from './ItemEditor'
@@ -12,7 +13,7 @@ export function DrinksPanel({ menu, reload }: { menu: MenuData; reload: () => Pr
   const [busy, setBusy] = useState<string | null>(null)
   const today = riyadhToday()
 
-  const categories = useMemo(() => [...menu.categories].sort((a, b) => a.sort - b.sort), [menu.categories])
+  const categories = useMemo(() => placeableCategories(menu.categories, menu.items), [menu.categories, menu.items])
   const byCategory = (cid: string) => menu.items.filter((i) => i.categoryId === cid).sort((a, b) => a.sort - b.sort)
   const selected = draftNew ?? menu.items.find((i) => i.id === selectedId) ?? null
 

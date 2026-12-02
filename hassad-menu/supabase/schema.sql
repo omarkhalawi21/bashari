@@ -39,6 +39,9 @@ create table if not exists public.items (
   updated_at      timestamptz not null default now()
 );
 
+-- Sub-categories (e.g. V60 › Classic / Fruity / Premium) point at their parent.
+alter table public.categories add column if not exists parent_id uuid references public.categories(id) on delete restrict;
+
 create index if not exists items_category_sort on public.items (category_id, sort);
 
 create or replace function public.touch_updated_at() returns trigger language plpgsql as $$

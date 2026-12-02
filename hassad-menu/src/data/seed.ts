@@ -19,18 +19,37 @@ const C = {
   topShelf: '0b1d2c3e-0000-4000-8000-000000000008',
   beans: '0b1d2c3e-0000-4000-8000-000000000006',
   equipment: '0b1d2c3e-0000-4000-8000-000000000009',
+  // Sub-categories
+  v60Classic: '0b1d2c3e-0000-4000-8000-000000000011',
+  v60Fruity: '0b1d2c3e-0000-4000-8000-000000000012',
+  v60Premium: '0b1d2c3e-0000-4000-8000-000000000013',
+  espClassic: '0b1d2c3e-0000-4000-8000-000000000014',
+  espFruity: '0b1d2c3e-0000-4000-8000-000000000015',
+  espPremium: '0b1d2c3e-0000-4000-8000-000000000016',
 }
 
 // Same names and order as the Hassad ordering app.
 export const seedCategories: Category[] = [
-  { id: C.hot, name: { ar: 'حار', en: 'HOT' }, accent: 'red', illustration: 'cup', sort: 0, hidden: false },
-  { id: C.iced, name: { ar: 'بارد', en: 'ICED' }, accent: 'navy', illustration: 'glass', sort: 1, hidden: false },
-  { id: C.v60, name: { ar: 'قهوة مقطرة', en: 'V60' }, accent: 'copper', illustration: 'dripper', sort: 2, hidden: false },
-  { id: C.beans, name: { ar: 'بن', en: 'BEANS 250g' }, accent: 'navy', illustration: 'bag', sort: 3, hidden: false },
-  { id: C.equipment, name: { ar: 'معدات', en: 'Equipment' }, accent: 'copper', illustration: 'dripper', sort: 4, hidden: false },
-  { id: C.topShelf, name: { ar: 'المحاصيل الفاخرة', en: 'Top Shelf' }, accent: 'maroon', illustration: 'bag', sort: 5, hidden: false },
-  { id: C.manual, name: { ar: 'اسبريسو يدوي', en: 'MANUAL ESPRESSO' }, accent: 'maroon', illustration: 'cup', sort: 6, hidden: false },
+  { id: C.hot, name: { ar: 'حار', en: 'HOT' }, accent: 'red', illustration: 'cup', sort: 0, hidden: false, parentId: null },
+  { id: C.iced, name: { ar: 'بارد', en: 'ICED' }, accent: 'navy', illustration: 'glass', sort: 1, hidden: false, parentId: null },
+  { id: C.v60, name: { ar: 'قهوة مقطرة', en: 'V60' }, accent: 'copper', illustration: 'dripper', sort: 2, hidden: false, parentId: null },
+  { id: C.beans, name: { ar: 'بن', en: 'BEANS 250g' }, accent: 'navy', illustration: 'bag', sort: 3, hidden: false, parentId: null },
+  { id: C.equipment, name: { ar: 'معدات', en: 'Equipment' }, accent: 'copper', illustration: 'dripper', sort: 4, hidden: false, parentId: null },
+  { id: C.topShelf, name: { ar: 'المحاصيل الفاخرة', en: 'Top Shelf' }, accent: 'maroon', illustration: 'bag', sort: 5, hidden: false, parentId: null },
+  { id: C.manual, name: { ar: 'اسبريسو يدوي', en: 'MANUAL ESPRESSO' }, accent: 'maroon', illustration: 'cup', sort: 6, hidden: false, parentId: null },
+  // Classic / Fruity / Premium under V60 and Manual Espresso
+  ...sub(C.v60Classic, C.v60Fruity, C.v60Premium, C.v60),
+  ...sub(C.espClassic, C.espFruity, C.espPremium, C.manual),
 ]
+
+function sub(classic: string, fruity: string, premium: string, parentId: string): Category[] {
+  const base = { accent: 'maroon' as const, illustration: 'cup' as const, hidden: false, parentId }
+  return [
+    { ...base, id: classic, name: { ar: 'كلاسيك', en: 'Classic' }, sort: 0 },
+    { ...base, id: fruity, name: { ar: 'فروتي', en: 'Fruity' }, sort: 1 },
+    { ...base, id: premium, name: { ar: 'بريميوم', en: 'Premium' }, sort: 2 },
+  ]
+}
 
 /** Category ids of the earlier 12-item starter menu, removed by load-full-menu.sql. */
 export const retiredCategoryIds = ['0b1d2c3e-0000-4000-8000-000000000004', '0b1d2c3e-0000-4000-8000-000000000005']
@@ -59,14 +78,14 @@ const rows: Row[] = [
   [C.iced, 'إسبريسو فريدو', 'Espresso Freddo', 10, { description: { ar: 'إسبريسو مخفوق مع الثلج حتى تتكوّن رغوة كثيفة.', en: 'Espresso shaken over ice until thick and foamy.' } }],
   [C.iced, 'لاتيه فريدو', 'Latte Freddo', 11, { description: { ar: 'إسبريسو فريدو مع حليب بارد.', en: 'Espresso freddo with cold milk.' } }],
   // V60
-  [C.v60, 'بوكس القهوة', 'Coffee Box 1.5L', 49, { description: { ar: 'قهوة مقطرة للمشاركة.', en: 'Filter coffee to share.' } }],
-  [C.v60, 'البرازيل', 'BRAZIL', 14],
-  [C.v60, 'بنما', 'Panama', 20],
-  [C.v60, 'عنب', 'GRAPE', 22],
-  [C.v60, 'اثيوبيا قيدب', 'ETHIOPIA GADEB', 18],
-  [C.v60, 'كولومبيا اليغرو', 'COLOMBIA ALEGRO', 14],
-  [C.v60, 'اثيوبيا شاكيسو', 'Ethiopia Shakiso', 14],
-  [C.v60, 'حراز عُديني', 'YEMEN HARAZ UDAINI', 20],
+  [C.v60Classic, 'بوكس القهوة', 'Coffee Box 1.5L', 49, { description: { ar: 'قهوة مقطرة للمشاركة.', en: 'Filter coffee to share.' } }],
+  [C.v60Classic, 'البرازيل', 'BRAZIL', 14],
+  [C.v60Premium, 'بنما', 'Panama', 20],
+  [C.v60Premium, 'عنب', 'GRAPE', 22],
+  [C.v60Fruity, 'اثيوبيا قيدب', 'ETHIOPIA GADEB', 18],
+  [C.v60Classic, 'كولومبيا اليغرو', 'COLOMBIA ALEGRO', 14],
+  [C.v60Fruity, 'اثيوبيا شاكيسو', 'Ethiopia Shakiso', 14],
+  [C.v60Premium, 'حراز عُديني', 'YEMEN HARAZ UDAINI', 20],
   // BEANS 250g
   [C.beans, 'البرازيل', 'Brazil 250g', 39],
   [C.beans, 'اوروميو', 'ETHIOPIA OROMIO 250G', 49],
@@ -83,15 +102,15 @@ const rows: Row[] = [
   [C.topShelf, 'اثيوبيا قيدب', '125g ETHIOPIA GADEB', 39],
   [C.topShelf, 'حراز عُديني', 'YEMEN HARAZ UDAINI 125g', 89],
   // MANUAL ESPRESSO
-  [C.manual, 'عنب', 'GRAPE ESP', 20],
-  [C.manual, 'البرازيل', 'BRAZIL FAZENDA ESP', 12],
-  [C.manual, 'اوروميو', 'ETHIOPIA OROMIO ESP', 12],
-  [C.manual, 'بنما', 'PANAMA ESP', 18],
-  [C.manual, 'اثيوبيا قيدب', 'ETHIOPIA GADEB ESP', 16],
-  [C.manual, 'كولومبيا اليغرو', 'COLOMBIA ALEGRO ESP', 14],
-  [C.manual, 'اثيوبيا شاكيسو', 'ETHIOPIA SHAKISO ESP', 14],
-  [C.manual, 'حراز عُديني', 'YEMEN HARAZ UDAINI ESP', 18],
-  [C.manual, 'غواتيمالا', 'GUATEMALA ESP', 12],
+  [C.espPremium, 'عنب', 'GRAPE ESP', 20],
+  [C.espClassic, 'البرازيل', 'BRAZIL FAZENDA ESP', 12],
+  [C.espFruity, 'اوروميو', 'ETHIOPIA OROMIO ESP', 12],
+  [C.espPremium, 'بنما', 'PANAMA ESP', 18],
+  [C.espFruity, 'اثيوبيا قيدب', 'ETHIOPIA GADEB ESP', 16],
+  [C.espClassic, 'كولومبيا اليغرو', 'COLOMBIA ALEGRO ESP', 14],
+  [C.espFruity, 'اثيوبيا شاكيسو', 'ETHIOPIA SHAKISO ESP', 14],
+  [C.espPremium, 'حراز عُديني', 'YEMEN HARAZ UDAINI ESP', 18],
+  [C.espClassic, 'غواتيمالا', 'GUATEMALA ESP', 12],
 ]
 
 export function buildSeedItems(_today: string): MenuItem[] {

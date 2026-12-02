@@ -18,12 +18,12 @@ const header = [
 ]
 
 const lines = [
-  'insert into public.categories (id, name_ar, name_en, accent, illustration, sort, hidden) values',
+  'insert into public.categories (id, name_ar, name_en, accent, illustration, sort, hidden, parent_id) values',
   seedCategories
-    .map((c) => `  (${q(c.id)}, ${q(c.name.ar)}, ${q(c.name.en)}, ${q(c.accent)}, ${q(c.illustration)}, ${c.sort}, ${c.hidden})`)
+    .map((c) => `  (${q(c.id)}, ${q(c.name.ar)}, ${q(c.name.en)}, ${q(c.accent)}, ${q(c.illustration)}, ${c.sort}, ${c.hidden}, ${q(c.parentId)})`)
     .join(',\n'),
   'on conflict (id) do update set name_ar = excluded.name_ar, name_en = excluded.name_en, accent = excluded.accent,',
-  '  illustration = excluded.illustration, sort = excluded.sort, hidden = excluded.hidden;',
+  '  illustration = excluded.illustration, sort = excluded.sort, hidden = excluded.hidden, parent_id = excluded.parent_id;',
   '',
   'insert into public.items (id, category_id, name_ar, name_en, description_ar, description_en, price_halalas,',
   '  size_ar, size_en, color, sold_out_on, details, sort) values',
