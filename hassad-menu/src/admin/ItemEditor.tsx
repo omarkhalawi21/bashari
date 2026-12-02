@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { menuAdmin } from '../data'
 import type { Bilingual, Category, CoffeeDetails, MenuItem, Photo } from '../data/types'
 import { formatAmount, isSoldOut, riyadhToday } from '../lib/format'
-import { ItemCard } from '../menu/ItemCard'
+import { ProductCard } from '../menu/ProductCard'
 import { processImage } from './processImage'
 import { Bi, Button, Label, TextArea, TextInput, Toggle } from './ui'
 
@@ -245,7 +245,7 @@ export function ItemEditor({
             <Bi ar="معاينة" en="Preview" />
           </p>
           <div className="mx-auto w-[380px]" dir="ltr">
-            <ItemCard item={previewItem} soldOut={soldOut} onOpen={() => {}} />
+            <ProductCard item={previewItem} lang="ar" soldOut={soldOut} onOpen={() => {}} className="mx-auto aspect-[0.7] w-[280px]" />
           </div>
 
           {error && <p className="en-text rounded-xl bg-red/10 p-3 text-[14px] text-red" dir="ltr">{error}</p>}

@@ -149,5 +149,5 @@ export function DrinksPanel({ menu, reload }: { menu: MenuData; reload: () => Pr
 }
 
 function Thumb({ item }: { item: MenuItem }) {
-  return <ItemPhoto item={item} className="size-[56px] shrink-0 rounded-[12px]" />
+  return <ItemPhoto item={item} className="relative size-[56px] shrink-0 rounded-[12px]" />
 }

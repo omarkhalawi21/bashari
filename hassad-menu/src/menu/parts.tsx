@@ -20,7 +20,7 @@ export function BiName({ name, className }: { name: Bilingual; className?: strin
 export function ItemPhoto({ item, className, eager }: { item: MenuItem; className?: string; eager?: boolean }) {
   const p = item.photo
   return (
-    <div className={`relative overflow-hidden ${className ?? ''}`} style={{ background: 'radial-gradient(circle at 50% 62%, #b3090b 0%, #5a0304 48%, #2a0102 100%)' }}>
+    <div className={`overflow-hidden ${className ?? 'relative'}`} style={{ background: 'radial-gradient(circle at 50% 62%, #b3090b 0%, #5a0304 48%, #2a0102 100%)' }}>
       {p ? (
         <img
           src={p.url}
